@@ -1,0 +1,185 @@
+@model ProfilViewModel
+
+@{
+    ViewData["Title"] = "Profil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Profil Bilgileri</h1>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilFotografUrl))
+                {
+                    <div class="text-center mb-4">
+                        <img src="@Model.ProfilFotografUrl" alt="Profil Fotograf" class="rounded-circle border" style="width: 120px; height: 120px; object-fit: cover;" />
+                    </div>
+                }
+
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <td>@Model.AdSoyad</td>
+                    </tr>
+                    <tr>
+                        <th>Kullanici Adi</th>
+                        <td>@Model.UserName</td>
+                    </tr>
+                    <tr>
+                        <th>E-posta</th>
+                        <td>@Model.Email</td>
+                    </tr>
+                    <tr>
+                        <th>Rol</th>
+                        <td>@Model.Rol</td>
+                    </tr>
+                    <tr>
+                        <th>Hesap Durumu</th>
+                        <td>@(Model.AktifMi ? "Aktif" : "Pasif")</td>
+                    </tr>
+                    <tr>
+                        <th>Olusturma Tarihi</th>
+                        <td>@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                </table>
+
+                @if (Model.Rol == UserRoles.Ogretmen)
+                {
+                    <h2 class="h5 mt-4 mb-3">Ogretmen Bilgileri</h2>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Unvan</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Unvan) ? "-" : Model.Unvan)</td>
+                        </tr>
+                        <tr>
+                            <th>Sicil No</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.SicilNo) ? "-" : Model.SicilNo)</td>
+                        </tr>
+                        <tr>
+                            <th>TC Kimlik No</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.TcKimlikNo) ? "-" : Model.TcKimlikNo)</td>
+                        </tr>
+                        <tr>
+                            <th>Dogum Tarihi</th>
+                            <td>@(Model.DogumTarihi.HasValue ? Model.DogumTarihi.Value.ToString("dd.MM.yyyy") : "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Dogum Yeri</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.DogumYeri) ? "-" : Model.DogumYeri)</td>
+                        </tr>
+                        <tr>
+                            <th>Cinsiyet</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Cinsiyet) ? "-" : Model.Cinsiyet)</td>
+                        </tr>
+                        <tr>
+                            <th>Kan Grubu</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.KanGrubu) ? "-" : Model.KanGrubu)</td>
+                        </tr>
+                        <tr>
+                            <th>Medeni Durum</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.MedeniDurum) ? "-" : Model.MedeniDurum)</td>
+                        </tr>
+                        <tr>
+                            <th>Brans</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Brans) ? "-" : Model.Brans)</td>
+                        </tr>
+                        <tr>
+                            <th>Mezun Universite</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.MezunUniversite) ? "-" : Model.MezunUniversite)</td>
+                        </tr>
+                        <tr>
+                            <th>Telefon</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Telefon) ? "-" : Model.Telefon)</td>
+                        </tr>
+                        <tr>
+                            <th>Toplam Ders</th>
+                            <td>@Model.ToplamDers</td>
+                        </tr>
+                        <tr>
+                            <th>Toplam Ogrenci</th>
+                            <td>@Model.ToplamOgrenci</td>
+                        </tr>
+                        <tr>
+                            <th>Toplam Yoklama</th>
+                            <td>@Model.ToplamYoklama</td>
+                        </tr>
+                    </table>
+
+                    <h2 class="h5 mt-4 mb-3">Adres Bilgileri</h2>
+                    <table class="table table-bordered">
+                        <tr><th>Il</th><td>@(string.IsNullOrWhiteSpace(Model.AdresIl) ? "-" : Model.AdresIl)</td></tr>
+                        <tr><th>Ilce</th><td>@(string.IsNullOrWhiteSpace(Model.AdresIlce) ? "-" : Model.AdresIlce)</td></tr>
+                        <tr><th>Acik Adres</th><td>@(string.IsNullOrWhiteSpace(Model.AcikAdres) ? "-" : Model.AcikAdres)</td></tr>
+                    </table>
+                }
+
+                @if (Model.Rol == UserRoles.Ogrenci)
+                {
+                    <h2 class="h5 mt-4 mb-3">Ogrenci Bilgileri</h2>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Numara</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Numara) ? "-" : Model.Numara)</td>
+                        </tr>
+                        <tr>
+                            <th>TC Kimlik No</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.TcKimlikNo) ? "-" : Model.TcKimlikNo)</td>
+                        </tr>
+                        <tr>
+                            <th>Dogum Tarihi</th>
+                            <td>@(Model.DogumTarihi.HasValue ? Model.DogumTarihi.Value.ToString("dd.MM.yyyy") : "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Dogum Yeri</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.DogumYeri) ? "-" : Model.DogumYeri)</td>
+                        </tr>
+                        <tr>
+                            <th>Cinsiyet</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Cinsiyet) ? "-" : Model.Cinsiyet)</td>
+                        </tr>
+                        <tr>
+                            <th>Kan Grubu</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.KanGrubu) ? "-" : Model.KanGrubu)</td>
+                        </tr>
+                        <tr>
+                            <th>Medeni Durum</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.MedeniDurum) ? "-" : Model.MedeniDurum)</td>
+                        </tr>
+                        <tr>
+                            <th>Bolum</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Bolum) ? "-" : Model.Bolum)</td>
+                        </tr>
+                        <tr>
+                            <th>Sinif</th>
+                            <td>@(Model.Sinif.HasValue ? Model.Sinif.Value.ToString() : "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Aldigi Ders Sayisi</th>
+                            <td>@Model.AldigiDersSayisi</td>
+                        </tr>
+                        <tr>
+                            <th>Genel Ortalama</th>
+                            <td>@Model.GenelOrtalama.ToString("0.##")</td>
+                        </tr>
+                        <tr>
+                            <th>Toplam Yoklama</th>
+                            <td>@Model.ToplamYoklama</td>
+                        </tr>
+                        <tr>
+                            <th>Devamsizlik</th>
+                            <td>@Model.DevamsizlikSayisi</td>
+                        </tr>
+                    </table>
+
+                    <h2 class="h5 mt-4 mb-3">Adres Bilgileri</h2>
+                    <table class="table table-bordered">
+                        <tr><th>Il</th><td>@(string.IsNullOrWhiteSpace(Model.AdresIl) ? "-" : Model.AdresIl)</td></tr>
+                        <tr><th>Ilce</th><td>@(string.IsNullOrWhiteSpace(Model.AdresIlce) ? "-" : Model.AdresIlce)</td></tr>
+                        <tr><th>Acik Adres</th><td>@(string.IsNullOrWhiteSpace(Model.AcikAdres) ? "-" : Model.AcikAdres)</td></tr>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

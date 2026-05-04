@@ -1,0 +1,79 @@
+@model LoginViewModel
+
+@{
+    ViewData["Title"] = "Giriş";
+    var siteDomain = Configuration["Site:Domain"] ?? "ogrencisistem.com";
+    var supportEmail = Configuration["Site:SupportEmail"] ?? "destek@ogrencisistem.com";
+}
+
+<section class="auth-shell">
+    <div class="auth-backdrop"></div>
+
+    <div class="container-fluid">
+        <div class="row g-0 min-vh-100 align-items-center justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="auth-panel shadow-lg">
+                    <div class="row g-0">
+                        <div class="col-lg-6 d-none d-lg-flex">
+                            <div class="auth-side">
+                                <div class="auth-side-content">
+                                    <span class="auth-kicker">@siteDomain</span>
+                                    <h1 class="auth-title">Öğrenci Ders Yönetim Sistemi</h1>
+                                    <p class="auth-text">
+                                        Öğrenci, öğretmen, ders, not ve yoklama süreçlerini tek yerden yönetin.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="auth-card">
+                                <div class="auth-brand mb-4">Giriş Yap</div>
+
+                                @if (TempData["SuccessMessage"] is string successMessage)
+                                {
+                                    <div class="alert alert-success">@successMessage</div>
+                                }
+
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                                <form asp-action="Login" method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <div class="mb-3">
+                                        <label asp-for="UserName" class="form-label"></label>
+                                        <input asp-for="UserName" class="form-control form-control-lg" autocomplete="username" />
+                                        <span asp-validation-for="UserName" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="Password" class="form-label"></label>
+                                        <input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" />
+                                        <span asp-validation-for="Password" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="text-end mb-3">
+                                        <a asp-action="ForgotPassword" class="text-decoration-none">Şifremi unuttum</a>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100 btn-lg">Giriş Yap</button>
+                                </form>
+
+                                <p class="text-center text-muted mt-4 mb-0">
+                                    Yeni hesap talepleri için
+                                    <a href="mailto:@supportEmail" class="text-decoration-none">@supportEmail</a>
+                                    adresiyle iletişime geçin.
+                                </p>
+                                <p class="text-center text-muted small mt-2 mb-0">
+                                    Destek: <a href="mailto:@supportEmail" class="text-decoration-none">@supportEmail</a>
+                                </p>
+                                <p class="text-center text-muted small mt-2 mb-0">
+                                    <a asp-controller="Home" asp-action="Kvkk" class="text-decoration-none">KVKK Aydınlatma Metni</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,152 @@
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+@* ── Hero ── *@
+<div class="mb-4">
+    <div class="admin-hero shadow-sm">
+        <div class="admin-hero-body">
+            <span class="admin-hero-kicker">
+                <i class="bi bi-grid-3x3-gap-fill me-1"></i>Yönetim Paneli
+            </span>
+            <h1 class="admin-hero-title">Hoş geldiniz, @Model.KullaniciAdi</h1>
+            <p class="admin-hero-subtitle">
+                Öğrenci, öğretmen, ders ve akademik işlemleri tek ekrandan yönetebilirsiniz.
+            </p>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Rol))
+        {
+            <span class="badge rounded-pill text-bg-light admin-hero-badge">@Model.Rol</span>
+        }
+    </div>
+</div>
+
+@* ── Hızlı Erişim ── *@
+<p class="dash-section-label">Hızlı Erişim</p>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-6 col-xl-3">
+        <a asp-controller="Ogrenci" asp-action="Index" class="dash-shortcut text-decoration-none">
+            <span class="dash-shortcut-icon dash-icon--blue">
+                <i class="bi bi-people-fill"></i>
+            </span>
+            <span class="dash-shortcut-title">Öğrenciler</span>
+            <span class="dash-shortcut-desc">Kayıtları listele ve yönet</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-6 col-xl-3">
+        <a asp-controller="Ogretmen" asp-action="Index" class="dash-shortcut text-decoration-none">
+            <span class="dash-shortcut-icon dash-icon--teal">
+                <i class="bi bi-person-badge-fill"></i>
+            </span>
+            <span class="dash-shortcut-title">Öğretmenler</span>
+            <span class="dash-shortcut-desc">Profilleri ve hesapları düzenle</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-6 col-xl-3">
+        <a asp-controller="DersAcilimi" asp-action="Index" class="dash-shortcut text-decoration-none">
+            <span class="dash-shortcut-icon dash-icon--violet">
+                <i class="bi bi-book-fill"></i>
+            </span>
+            <span class="dash-shortcut-title">Ders Açılımları</span>
+            <span class="dash-shortcut-desc">Ders, şube ve öğretmen eşleştir</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-6 col-xl-3">
+        <a asp-controller="Not" asp-action="Index" class="dash-shortcut text-decoration-none">
+            <span class="dash-shortcut-icon dash-icon--amber">
+                <i class="bi bi-clipboard2-check-fill"></i>
+            </span>
+            <span class="dash-shortcut-title">Notlar</span>
+            <span class="dash-shortcut-desc">Not ve durumları takip et</span>
+        </a>
+    </div>
+</div>
+
+@* ── İstatistikler ── *@
+<p class="dash-section-label">Genel İstatistikler</p>
+<div class="row g-3">
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--blue h-100">
+            <div class="dash-stat-icon"><i class="bi bi-people"></i></div>
+            <div class="dash-stat-value">@Model.ToplamOgrenci</div>
+            <div class="dash-stat-label">Toplam Öğrenci</div>
+            <div class="dash-stat-meta">Sistemde kayıtlı tüm öğrenciler</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--teal h-100">
+            <div class="dash-stat-icon"><i class="bi bi-person-badge"></i></div>
+            <div class="dash-stat-value">@Model.ToplamOgretmen</div>
+            <div class="dash-stat-label">Toplam Öğretmen</div>
+            <div class="dash-stat-meta">Aktif öğretim görevlileri</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--violet h-100">
+            <div class="dash-stat-icon"><i class="bi bi-building"></i></div>
+            <div class="dash-stat-value">@Model.ToplamBolum</div>
+            <div class="dash-stat-label">Toplam Bölüm</div>
+            <div class="dash-stat-meta">Tanımlı akademik bölümler</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--amber h-100">
+            <div class="dash-stat-icon"><i class="bi bi-diagram-3"></i></div>
+            <div class="dash-stat-value">@Model.ToplamSube</div>
+            <div class="dash-stat-label">Toplam Şube</div>
+            <div class="dash-stat-meta">Bölümlere bağlı sınıf grupları</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--rose h-100">
+            <div class="dash-stat-icon"><i class="bi bi-journals"></i></div>
+            <div class="dash-stat-value">@Model.ToplamDers</div>
+            <div class="dash-stat-label">Toplam Ders</div>
+            <div class="dash-stat-meta">Ders katalog kayıtları</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--indigo h-100">
+            <div class="dash-stat-icon"><i class="bi bi-calendar3"></i></div>
+            <div class="dash-stat-value">@Model.ToplamDersAcilimi</div>
+            <div class="dash-stat-label">Toplam Ders Açılımı</div>
+            <div class="dash-stat-meta">Dönem için açılmış dersler</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--slate h-100">
+            <div class="dash-stat-icon"><i class="bi bi-card-checklist"></i></div>
+            <div class="dash-stat-value">@Model.ToplamNot</div>
+            <div class="dash-stat-label">Toplam Not</div>
+            <div class="dash-stat-meta">Girilen sınav ve not kayıtları</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--teal h-100">
+            <div class="dash-stat-icon"><i class="bi bi-person-check"></i></div>
+            <div class="dash-stat-value">@Model.ToplamOgrenciAtama</div>
+            <div class="dash-stat-label">Öğrenci Ders Atama</div>
+            <div class="dash-stat-meta">Öğrencilerin aldığı aktif dersler</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="dash-stat-card dash-stat--violet h-100">
+            <div class="dash-stat-icon"><i class="bi bi-person-lines-fill"></i></div>
+            <div class="dash-stat-value">@Model.ToplamOgretmenAtama</div>
+            <div class="dash-stat-label">Öğretmen Ders Atama</div>
+            <div class="dash-stat-meta">Öğretmenlere atanan dersler</div>
+        </div>
+    </div>
+
+</div>

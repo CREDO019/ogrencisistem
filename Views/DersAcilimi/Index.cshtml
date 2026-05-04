@@ -1,0 +1,87 @@
+@model List<OgrenciDersYonetim.Models.Entities.DersAcilimi>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Ders Açılımları";
+    var arananDers = ViewBag.ArananDers as string ?? string.Empty;
+    var ogretmenListesi = ViewBag.OgretmenListesi as List<SelectListItem> ?? new();
+    var bolumListesi = ViewBag.BolumListesi as List<SelectListItem> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Ders Açılımları</h1>
+    <a asp-action="Create" class="btn btn-primary">Yeni Ders Açılımı</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Derse Göre</label>
+                <input type="text" name="arananDers" value="@arananDers" class="form-control" placeholder="Ders kodu veya adi giriniz" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Öğretmene Göre</label>
+                <select name="ogretmenId" class="form-select" asp-items="ogretmenListesi">
+                    <option value="">Tüm öğretmenler</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Bölüme Göre</label>
+                <select name="bolumId" class="form-select" asp-items="bolumListesi">
+                    <option value="">Tüm bölümler</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">Filtrele</button>
+                <a asp-action="Index" class="btn btn-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Filtreye uygun ders açılımı bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Ders</th>
+                    <th>Öğretmen</th>
+                    <th>Şube</th>
+                    <th>Yıl / Dönem</th>
+                    <th style="width: 180px;">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Ders.DersKodu - @item.Ders.DersAdi</td>
+                    <td>@(item.Ogretmen != null ? item.Ogretmen.TamAd : "-")</td>
+                    <td>@(item.Sube != null ? item.Sube.Bolum.Ad + " / " + item.Sube.SinifSeviyesi + "-" + item.Sube.SubeKodu : "-")</td>
+                    <td>@item.AkademikYil / @item.Donem</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bu ders açılımı silinsin mi?')">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,159 @@
+@model OgrenciFormViewModel
+
+@{
+    ViewData["Title"] = "Öğrenci Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Öğrenci Düzenle</h1>
+
+                @if (TempData["ErrorMessage"] is string errorMessage)
+                {
+                    <div class="alert alert-danger">@errorMessage</div>
+                }
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="ProfilFotografUrl" type="hidden" />
+
+                    <h2 class="h5 mb-3">Kimlik Bilgileri</h2>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Ad" class="form-label"></label>
+                            <input asp-for="Ad" class="form-control" />
+                            <span asp-validation-for="Ad" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Soyad" class="form-label"></label>
+                            <input asp-for="Soyad" class="form-control" />
+                            <span asp-validation-for="Soyad" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Numara" class="form-label"></label>
+                            <input asp-for="Numara" class="form-control" />
+                            <span asp-validation-for="Numara" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="TcKimlikNo" class="form-label"></label>
+                            <input asp-for="TcKimlikNo" class="form-control" maxlength="11" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)" />
+                            <span asp-validation-for="TcKimlikNo" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="DogumTarihi" class="form-label"></label>
+                            <input asp-for="DogumTarihi" class="form-control" />
+                            <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="DogumYeri" class="form-label"></label>
+                            <select asp-for="DogumYeri" class="form-select" data-selected="@Model.DogumYeri"></select>
+                            <span asp-validation-for="DogumYeri" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Cinsiyet" class="form-label"></label>
+                            <select asp-for="Cinsiyet" asp-items="Model.CinsiyetListesi" class="form-select">
+                                <option value="">Cinsiyet Seçiniz</option>
+                            </select>
+                            <span asp-validation-for="Cinsiyet" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="KanGrubu" class="form-label"></label>
+                            <select asp-for="KanGrubu" asp-items="Model.KanGrubuListesi" class="form-select">
+                                <option value="">Kan Grubu Seçiniz</option>
+                            </select>
+                            <span asp-validation-for="KanGrubu" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="MedeniDurum" class="form-label"></label>
+                            <select asp-for="MedeniDurum" asp-items="Model.MedeniDurumListesi" class="form-select">
+                                <option value="">Medeni Durum Seçiniz</option>
+                            </select>
+                            <span asp-validation-for="MedeniDurum" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SubeId" class="form-label"></label>
+                            <select asp-for="SubeId" asp-items="Model.SubeListesi" class="form-select">
+                                <option value="0">Şube Seçiniz</option>
+                            </select>
+                            <span asp-validation-for="SubeId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h2 class="h5 mb-3">Adres Bilgileri</h2>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="AdresIl" class="form-label"></label>
+                            <select asp-for="AdresIl" class="form-select" data-selected="@Model.AdresIl"></select>
+                            <span asp-validation-for="AdresIl" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="AdresIlce" class="form-label"></label>
+                            <select asp-for="AdresIlce" class="form-select" data-selected="@Model.AdresIlce"></select>
+                            <span asp-validation-for="AdresIlce" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-12">
+                            <label asp-for="AcikAdres" class="form-label"></label>
+                            <textarea asp-for="AcikAdres" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="AcikAdres" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h2 class="h5 mb-3">Profil Fotoğraf</h2>
+                    <div class="mb-3">
+                        @if (!string.IsNullOrWhiteSpace(Model.ProfilFotografUrl))
+                        {
+                            <div class="mb-2">
+                                <img src="@Model.ProfilFotografUrl" alt="Profil Fotoğraf" class="rounded border" style="width: 90px; height: 90px; object-fit: cover;" />
+                            </div>
+                        }
+                        <label asp-for="ProfilFotografDosya" class="form-label"></label>
+                        <input asp-for="ProfilFotografDosya" class="form-control" accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+                        <div class="form-text">Yeni dosya seçmezsen mevcut fotoğraf korunur.</div>
+                        <span asp-validation-for="ProfilFotografDosya" class="text-danger"></span>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h2 class="h5 mb-3">Giriş Hesabı</h2>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="HesapEmail" class="form-label"></label>
+                            <input asp-for="HesapEmail" class="form-control" />
+                            <span asp-validation-for="HesapEmail" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="KullaniciAdi" class="form-label"></label>
+                            <input asp-for="KullaniciAdi" class="form-control" />
+                            <span asp-validation-for="KullaniciAdi" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <input asp-for="Sifre" class="form-control" />
+                            <div class="form-text">Boş bırakırsan mevcut şifre değişmez.</div>
+                            <span asp-validation-for="Sifre" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ConfirmSifre" class="form-label"></label>
+                            <input asp-for="ConfirmSifre" class="form-control" />
+                            <span asp-validation-for="ConfirmSifre" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Güncelle</button>
+                        <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/address-picker.js"></script>
+}

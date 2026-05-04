@@ -1,0 +1,39 @@
+@model OgrenciDersYonetim.Models.Entities.Ders
+
+@{
+    ViewData["Title"] = "Ders Detay";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Ders Detay</h1>
+
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Ders Kodu</th>
+                        <td>@Model.DersKodu</td>
+                    </tr>
+                    <tr>
+                        <th>Ders Adı</th>
+                        <td>@Model.DersAdi</td>
+                    </tr>
+                    <tr>
+                        <th>Kredi</th>
+                        <td>@Model.Kredi</td>
+                    </tr>
+                    <tr>
+                        <th>Açıklama</th>
+                        <td>@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "-" : Model.Aciklama)</td>
+                    </tr>
+                </table>
+
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+                    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

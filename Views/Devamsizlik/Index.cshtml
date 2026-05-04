@@ -1,0 +1,64 @@
+@model List<OgrenciDersYonetim.Models.Entities.Devamsizlik>
+
+@{
+    ViewData["Title"] = "Yoklama";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Yoklama Kayitlari</h1>
+    <a asp-action="Create" asp-route-dersAcilimiId="@ViewBag.SelectedDersAcilimiId" class="btn btn-primary">Yeni Yoklama</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Yoklama kaydi bulunamadi.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih</th>
+                    <th>Ogrenci</th>
+                    <th>Ders Acilimi</th>
+                    <th>Durum</th>
+                    <th>Aciklama</th>
+                    <th style="width: 100px;">Islem</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Tarih.ToString("dd.MM.yyyy")</td>
+                    <td>@item.Ogrenci.Ad @item.Ogrenci.Soyad - @item.Ogrenci.Numara</td>
+                    <td>@item.DersAcilimi.Ders.DersKodu - @item.DersAcilimi.Ders.DersAdi @(item.DersAcilimi.Sube != null ? "/ " + item.DersAcilimi.Sube.SinifSeviyesi + "-" + item.DersAcilimi.Sube.SubeKodu : "")</td>
+                    <td>
+                        <span class="badge @(item.KatildiMi ? "bg-success" : "bg-danger")">
+                            @(item.KatildiMi ? "Katildi" : "Devamsiz")
+                        </span>
+                    </td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Aciklama) ? "-" : item.Aciklama)</td>
+                    <td>
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bu yoklama kaydi silinsin mi?')">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

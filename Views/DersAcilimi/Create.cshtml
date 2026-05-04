@@ -1,0 +1,65 @@
+@model DersAcilimiFormViewModel
+
+@{
+    ViewData["Title"] = "Ders Açılımı Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Ders Açılımı Ekle</h1>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label asp-for="DersId" class="form-label"></label>
+                        <select asp-for="DersId" asp-items="Model.DersListesi" class="form-select">
+                            <option value="0">Ders Seçiniz</option>
+                        </select>
+                        <span asp-validation-for="DersId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="OgretmenId" class="form-label"></label>
+                        <select asp-for="OgretmenId" asp-items="Model.OgretmenListesi" class="form-select">
+                            <option value="0">Öğretmen Seçiniz</option>
+                        </select>
+                        <span asp-validation-for="OgretmenId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SubeId" class="form-label"></label>
+                        <select asp-for="SubeId" asp-items="Model.SubeListesi" class="form-select">
+                            <option value="0">Şube Seçiniz</option>
+                        </select>
+                        <span asp-validation-for="SubeId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AkademikYil" class="form-label"></label>
+                        <input asp-for="AkademikYil" class="form-control" />
+                        <span asp-validation-for="AkademikYil" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Donem" class="form-label"></label>
+                        <select asp-for="Donem" class="form-select">
+                            <option value="">Dönem Seçiniz</option>
+                            <option value="Güz">Güz</option>
+                            <option value="Bahar">Bahar</option>
+                            <option value="Yaz">Yaz</option>
+                        </select>
+                        <span asp-validation-for="Donem" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

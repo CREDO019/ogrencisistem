@@ -1,0 +1,97 @@
+@model List<OgrenciDersYonetim.Models.Entities.Ogretmen>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Öğretmenler";
+    var arananIsim = ViewBag.ArananIsim as string ?? string.Empty;
+    var unvanListesi = ViewBag.UnvanListesi as List<SelectListItem> ?? new();
+    var bolumListesi = ViewBag.BolumListesi as List<SelectListItem> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Öğretmenler</h1>
+    <a asp-action="Create" class="btn btn-primary">Yeni Öğretmen</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">İsme Göre</label>
+                <input type="text" name="arananIsim" value="@arananIsim" class="form-control" placeholder="Ad veya soyad giriniz" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Ünvana Göre</label>
+                <select name="unvan" class="form-select" asp-items="unvanListesi">
+                    <option value="">Tüm ünvanlar</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Bölüme Göre</label>
+                <select name="bolumId" class="form-select" asp-items="bolumListesi">
+                    <option value="">Tüm bölümler</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">Filtrele</button>
+                <a asp-action="Index" class="btn btn-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Filtreye uygun öğretmen bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Sicil No</th>
+                    <th>Branş</th>
+                    <th>Bölüm</th>
+                    <th>E-posta</th>
+                    <th>Telefon</th>
+                    <th style="width: 220px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.TamAd</td>
+                    <td>@item.SicilNo</td>
+                    <td>@item.Brans</td>
+                    <td>@(item.Bolum?.Ad ?? "-")</td>
+                    <td>@item.Email</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Telefon) ? "-" : item.Telefon)</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Detay</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bu öğretmen silinsin mi?')">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

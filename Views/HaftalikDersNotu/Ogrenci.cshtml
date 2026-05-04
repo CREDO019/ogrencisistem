@@ -1,0 +1,68 @@
+@model List<HaftalikDersNotuListeItemViewModel>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Haftalik Ders Notlari";
+    var dersAcilimiId = ViewBag.DersAcilimiId as int?;
+    var dersAcilimiListesi = ViewBag.DersAcilimiListesi as List<SelectListItem> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Haftalik Ders Notlari</h1>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Ogrenci" class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Ders</label>
+                <select name="dersAcilimiId" class="form-select" asp-items="dersAcilimiListesi">
+                    <option value="">Tum dersler</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">Filtrele</button>
+                <a asp-action="Ogrenci" class="btn btn-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Bu dersler icin henuz haftalik not yuklenmemis.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Ders</th>
+                    <th>Hafta</th>
+                    <th>Konu</th>
+                    <th>Dosya</th>
+                    <th>Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.DersKodu - @item.DersAdi<br /><small class="text-muted">@item.SubeBilgisi</small></td>
+                    <td>@item.HaftaNo. Hafta</td>
+                    <td>
+                        <div>@item.Konu</div>
+                        @if (!string.IsNullOrWhiteSpace(item.Aciklama))
+                        {
+                            <small class="text-muted">@item.Aciklama</small>
+                        }
+                    </td>
+                    <td><a href="@item.DosyaYolu" target="_blank">@item.DosyaAdi</a></td>
+                    <td>@item.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

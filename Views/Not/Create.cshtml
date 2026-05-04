@@ -1,0 +1,66 @@
+@model NotFormViewModel
+
+@{
+    ViewData["Title"] = "Not Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Not Ekle</h1>
+
+                @if (TempData["ErrorMessage"] is string errorMessage)
+                {
+                    <div class="alert alert-danger">@errorMessage</div>
+                }
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="OgrenciId" class="form-label"></label>
+                        <select asp-for="OgrenciId" asp-items="Model.OgrenciListesi" class="form-select">
+                            <option value="0">Ogrenci seciniz</option>
+                        </select>
+                        <span asp-validation-for="OgrenciId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DersAcilimiId" class="form-label"></label>
+                        <select asp-for="DersAcilimiId" asp-items="Model.DersAcilimiListesi" class="form-select">
+                            <option value="0">Ders acilimi seciniz</option>
+                        </select>
+                        <span asp-validation-for="DersAcilimiId" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Vize" class="form-label"></label>
+                            <input asp-for="Vize" class="form-control" />
+                            <span asp-validation-for="Vize" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Final" class="form-label"></label>
+                            <input asp-for="Final" class="form-control" />
+                            <span asp-validation-for="Final" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Aciklama" class="form-label"></label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <a asp-action="Index" class="btn btn-secondary">Geri Don</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

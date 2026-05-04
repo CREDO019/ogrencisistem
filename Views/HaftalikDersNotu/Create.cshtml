@@ -1,0 +1,57 @@
+@model HaftalikDersNotuFormViewModel
+
+@{
+    ViewData["Title"] = "Haftalik Ders Notu Yukle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Haftalik Ders Notu Yukle</h1>
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label asp-for="DersAcilimiId" class="form-label"></label>
+                            <select asp-for="DersAcilimiId" asp-items="Model.DersAcilimiListesi" class="form-select">
+                                <option value="0">Ders acilimi seciniz</option>
+                            </select>
+                            <span asp-validation-for="DersAcilimiId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="HaftaNo" class="form-label"></label>
+                            <input asp-for="HaftaNo" class="form-control" min="1" max="20" />
+                            <span asp-validation-for="HaftaNo" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="Konu" class="form-label"></label>
+                            <input asp-for="Konu" class="form-control" />
+                            <span asp-validation-for="Konu" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-12">
+                            <label asp-for="Aciklama" class="form-label"></label>
+                            <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Aciklama" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-12">
+                            <label asp-for="Dosya" class="form-label"></label>
+                            <input asp-for="Dosya" class="form-control" accept=".pdf,.doc,.docx,.ppt,.pptx" />
+                            <div class="form-text">PDF, DOC, DOCX, PPT veya PPTX. En fazla 10 MB.</div>
+                            <span asp-validation-for="Dosya" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <a asp-action="Index" asp-route-dersAcilimiId="@Model.DersAcilimiId" class="btn btn-secondary">Geri Don</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

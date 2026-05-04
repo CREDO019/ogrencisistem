@@ -1,0 +1,121 @@
+@model OgrenciDersYonetim.Models.Entities.Ogrenci
+
+@{
+    ViewData["Title"] = "Öğrenci Detay";
+    var notlar = ViewBag.Notlar as List<OgrenciDersYonetim.Models.Entities.Not> ?? new();
+    var toplamDers = (int?)ViewBag.ToplamDers ?? 0;
+    var gecenDers = (int?)ViewBag.GecenDers ?? 0;
+    var genelOrtalama = (double?)ViewBag.GenelOrtalama ?? 0;
+}
+
+<div class="row justify-content-center g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Öğrenci Detay</h1>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilFotografUrl))
+                {
+                    <div class="text-center mb-4">
+                        <img src="@Model.ProfilFotografUrl" alt="Profil Fotoğraf" class="rounded-circle border" style="width: 120px; height: 120px; object-fit: cover;" />
+                    </div>
+                }
+
+                <table class="table table-bordered">
+                    <tr><th>Ad</th><td>@Model.Ad</td></tr>
+                    <tr><th>Soyad</th><td>@Model.Soyad</td></tr>
+                    <tr><th>Numara</th><td>@Model.Numara</td></tr>
+                    <tr><th>TC Kimlik No</th><td>@(string.IsNullOrWhiteSpace(Model.TcKimlikNo) ? "-" : Model.TcKimlikNo)</td></tr>
+                    <tr><th>Doğum Tarihi</th><td>@(Model.DogumTarihi.HasValue ? Model.DogumTarihi.Value.ToString("dd.MM.yyyy") : "-")</td></tr>
+                    <tr><th>Doğum Yeri</th><td>@(string.IsNullOrWhiteSpace(Model.DogumYeri) ? "-" : Model.DogumYeri)</td></tr>
+                    <tr><th>Cinsiyet</th><td>@(string.IsNullOrWhiteSpace(Model.Cinsiyet) ? "-" : Model.Cinsiyet)</td></tr>
+                    <tr><th>Kan Grubu</th><td>@(string.IsNullOrWhiteSpace(Model.KanGrubu) ? "-" : Model.KanGrubu)</td></tr>
+                    <tr><th>Medeni Durum</th><td>@(string.IsNullOrWhiteSpace(Model.MedeniDurum) ? "-" : Model.MedeniDurum)</td></tr>
+                    <tr><th>Bölüm</th><td>@(Model.Sube?.Bolum.Ad ?? Model.Bolum)</td></tr>
+                    <tr><th>Şube</th><td>@(Model.Sube != null ? Model.Sube.SinifSeviyesi + "-" + Model.Sube.SubeKodu : Model.Sinif.ToString())</td></tr>
+                </table>
+
+                <h2 class="h5 mt-4 mb-3">Adres Bilgileri</h2>
+                <table class="table table-bordered mb-0">
+                    <tr><th>İl</th><td>@(string.IsNullOrWhiteSpace(Model.AdresIl) ? "-" : Model.AdresIl)</td></tr>
+                    <tr><th>İlçe</th><td>@(string.IsNullOrWhiteSpace(Model.AdresIlce) ? "-" : Model.AdresIlce)</td></tr>
+                    <tr><th>Açık Adres</th><td>@(string.IsNullOrWhiteSpace(Model.AcikAdres) ? "-" : Model.AcikAdres)</td></tr>
+                </table>
+
+                <div class="d-flex gap-2 mt-4">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+                    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Not Durumu</h2>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light">
+                            <div class="small text-muted">Toplam Ders</div>
+                            <div class="h5 mb-0">@toplamDers</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light">
+                            <div class="small text-muted">Geçen Ders</div>
+                            <div class="h5 mb-0">@gecenDers</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light">
+                            <div class="small text-muted">Genel Ortalama</div>
+                            <div class="h5 mb-0">@genelOrtalama</div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (notlar.Count == 0)
+                {
+                    <div class="alert alert-info mb-0">Bu öğrenci için henüz not kaydı bulunmuyor.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ders</th>
+                                    <th>Vize</th>
+                                    <th>Final</th>
+                                    <th>Ortalama</th>
+                                    <th>Harf</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in notlar)
+                            {
+                                var ortalamaClass = item.Ortalama >= 90 ? "text-success fw-bold" : item.Ortalama >= 70 ? "text-warning fw-bold" : "text-danger fw-bold";
+                                <tr>
+                                    <td>@item.DersAcilimi.Ders.DersKodu - @item.DersAcilimi.Ders.DersAdi</td>
+                                    <td>@item.Vize</td>
+                                    <td>@item.Final</td>
+                                    <td class="@ortalamaClass">@item.Ortalama</td>
+                                    <td>@item.HarfNotu</td>
+                                    <td>
+                                        <span class="badge @(item.GectiMi ? "bg-success" : "bg-danger")">
+                                            @(item.GectiMi ? "Geçti" : "Kaldı")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

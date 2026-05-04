@@ -1,0 +1,206 @@
+@model OgretmenDashboardViewModel
+
+@{
+    ViewData["Title"] = "Öğretmen Paneli";
+}
+
+@* ── Profil Kartı ── *@
+<div class="td-profile-card mb-4">
+    <div class="td-profile-left">
+        @if (!string.IsNullOrWhiteSpace(Model.ProfilFotografUrl))
+        {
+            <img src="@Model.ProfilFotografUrl" alt="Profil" class="td-profile-photo" />
+        }
+        else
+        {
+            <div class="td-profile-avatar">
+                @(Model.OgretmenAdiSoyadi.Length > 0 ? Model.OgretmenAdiSoyadi[0].ToString().ToUpper() : "Ö")
+            </div>
+        }
+        <div>
+            <p class="td-profile-role">Öğretmen Paneli</p>
+            <h1 class="td-profile-name">@Model.OgretmenAdiSoyadi</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Bolum))
+            {
+                <p class="td-profile-dept">@Model.Bolum</p>
+            }
+        </div>
+    </div>
+    <a asp-controller="Profil" asp-action="Index" class="btn btn-sm btn-outline-light">Profili Gör</a>
+</div>
+
+@* ── İstatistik Kartları ── *@
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="td-stat-card">
+            <div class="td-stat-icon td-icon-blue">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+            </div>
+            <div class="td-stat-value">@Model.ToplamDers</div>
+            <div class="td-stat-label">Atanan Ders</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="td-stat-card">
+            <div class="td-stat-icon td-icon-teal">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            </div>
+            <div class="td-stat-value">@Model.ToplamOgrenci</div>
+            <div class="td-stat-label">Toplam Öğrenci</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="td-stat-card">
+            <div class="td-stat-icon td-icon-violet">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg>
+            </div>
+            <div class="td-stat-value">@Model.ToplamNot</div>
+            <div class="td-stat-label">Not Kaydı</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="td-stat-card">
+            <div class="td-stat-icon td-icon-amber">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>
+            </div>
+            <div class="td-stat-value">@Model.ToplamYoklama</div>
+            <div class="td-stat-label">Yoklama</div>
+        </div>
+    </div>
+</div>
+
+@* ── Hızlı Erişim ── *@
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <a asp-controller="Not" asp-action="Index" class="td-shortcut text-decoration-none">
+            <span class="td-shortcut-icon td-icon-blue">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+            </span>
+            <span class="td-shortcut-body">
+                <span class="td-shortcut-title">Not İşlemleri</span>
+                <span class="td-shortcut-desc">Sınav notlarını gir ve düzenle</span>
+            </span>
+            <svg class="td-shortcut-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="HaftalikDersNotu" asp-action="Index" class="td-shortcut text-decoration-none">
+            <span class="td-shortcut-icon td-icon-teal">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+            </span>
+            <span class="td-shortcut-body">
+                <span class="td-shortcut-title">Ders Notları</span>
+                <span class="td-shortcut-desc">Haftalık materyal yükle</span>
+            </span>
+            <svg class="td-shortcut-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Devamsizlik" asp-action="Index" class="td-shortcut text-decoration-none">
+            <span class="td-shortcut-icon td-icon-amber">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+            </span>
+            <span class="td-shortcut-body">
+                <span class="td-shortcut-title">Yoklama</span>
+                <span class="td-shortcut-desc">Ders bazlı katılım kaydı tut</span>
+            </span>
+            <svg class="td-shortcut-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+        </a>
+    </div>
+</div>
+
+@* ── Alt İki Kolon ── *@
+<div class="row g-4">
+
+    @* Derslerim *@
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between py-3 px-4">
+                <h2 class="h6 mb-0 fw-semibold text-dark">Derslerim</h2>
+                <span class="badge bg-light text-secondary border fw-normal">@Model.Dersler.Count ders</span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Dersler.Count == 0)
+                {
+                    <div class="p-4 text-muted small">Size atanmış ders bulunmuyor.</div>
+                }
+                else
+                {
+                    <div class="td-course-list">
+                        @foreach (var item in Model.Dersler)
+                        {
+                            <div class="td-course-item">
+                                <div class="td-course-top">
+                                    <div class="td-course-info">
+                                        <span class="td-course-code">@item.DersKodu</span>
+                                        <span class="td-course-name">@item.DersAdi</span>
+                                        <span class="td-course-meta">@item.SubeBilgisi</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="td-badge-stat td-bs-blue">@item.OgrenciSayisi öğrenci</span>
+                                        <span class="td-badge-stat td-bs-slate">@item.YoklamaSayisi yoklama</span>
+                                    </div>
+                                </div>
+                                <div class="td-course-bottom">
+                                    <div class="td-course-btns">
+                                        <a asp-controller="Not" asp-action="Index" asp-route-dersAcilimiId="@item.DersAcilimiId" class="btn btn-sm btn-primary">Notlar</a>
+                                        <a asp-controller="HaftalikDersNotu" asp-action="Index" asp-route-dersAcilimiId="@item.DersAcilimiId" class="btn btn-sm btn-outline-secondary">Ders Notu</a>
+                                        <a asp-controller="Devamsizlik" asp-action="Index" asp-route-dersAcilimiId="@item.DersAcilimiId" class="btn btn-sm btn-outline-secondary">Yoklama</a>
+                                    </div>
+                                    @if (item.Ogrenciler.Count > 0)
+                                    {
+                                        <div class="td-students-wrap">
+                                            @foreach (var ogrenci in item.Ogrenciler)
+                                            {
+                                                <span class="td-chip">@ogrenci</span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* Son Notlar *@
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between py-3 px-4">
+                <h2 class="h6 mb-0 fw-semibold text-dark">Son Notlar</h2>
+                <a asp-controller="Not" asp-action="Index" class="small text-primary text-decoration-none">Tümünü gör</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.SonNotlar.Count == 0)
+                {
+                    <div class="p-4 text-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="currentColor" class="text-muted mb-2" style="opacity:.3"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM7 15h10v2H7zm0-4h10v2H7z"/></svg>
+                        <p class="text-muted small mb-0">Henüz not kaydı yok.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="td-note-list">
+                        @foreach (var item in Model.SonNotlar)
+                        {
+                            var scoreClass = item.Ortalama >= 90 ? "td-score-high" : item.Ortalama >= 70 ? "td-score-mid" : "td-score-low";
+                            <div class="td-note-row">
+                                <div class="td-note-info">
+                                    <span class="td-note-code">@item.DersKodu</span>
+                                    <span class="td-note-name">@item.DersAdi</span>
+                                </div>
+                                <div class="td-note-score @scoreClass">
+                                    <strong>@item.Ortalama</strong>
+                                    <span>@item.HarfNotu</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>

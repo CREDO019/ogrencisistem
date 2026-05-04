@@ -1,0 +1,56 @@
+@model OgrenciDersYonetim.Models.Entities.Ogretmen
+
+@{
+    ViewData["Title"] = "Öğretmen Detay";
+}
+
+<div class="row justify-content-center g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Öğretmen Detay</h1>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilFotografUrl))
+                {
+                    <div class="text-center mb-4">
+                        <img src="@Model.ProfilFotografUrl" alt="Profil Fotoğraf" class="rounded-circle border" style="width: 120px; height: 120px; object-fit: cover;" />
+                    </div>
+                }
+
+                <table class="table table-bordered mb-0">
+                    <tr><th>Ad Soyad</th><td>@Model.TamAd</td></tr>
+                    <tr><th>Sicil No</th><td>@Model.SicilNo</td></tr>
+                    <tr><th>TC Kimlik No</th><td>@(string.IsNullOrWhiteSpace(Model.TcKimlikNo) ? "-" : Model.TcKimlikNo)</td></tr>
+                    <tr><th>Doğum Tarihi</th><td>@(Model.DogumTarihi.HasValue ? Model.DogumTarihi.Value.ToString("dd.MM.yyyy") : "-")</td></tr>
+                    <tr><th>Doğum Yeri</th><td>@(string.IsNullOrWhiteSpace(Model.DogumYeri) ? "-" : Model.DogumYeri)</td></tr>
+                    <tr><th>Cinsiyet</th><td>@(string.IsNullOrWhiteSpace(Model.Cinsiyet) ? "-" : Model.Cinsiyet)</td></tr>
+                    <tr><th>Kan Grubu</th><td>@(string.IsNullOrWhiteSpace(Model.KanGrubu) ? "-" : Model.KanGrubu)</td></tr>
+                    <tr><th>Medeni Durum</th><td>@(string.IsNullOrWhiteSpace(Model.MedeniDurum) ? "-" : Model.MedeniDurum)</td></tr>
+                    <tr><th>Branş</th><td>@Model.Brans</td></tr>
+                    <tr><th>Bölüm</th><td>@(Model.Bolum?.Ad ?? "-")</td></tr>
+                    <tr><th>Mezun Üniversite</th><td>@(string.IsNullOrWhiteSpace(Model.MezunUniversite) ? "-" : Model.MezunUniversite)</td></tr>
+                    <tr><th>E-posta</th><td>@Model.Email</td></tr>
+                    <tr><th>Telefon</th><td>@(string.IsNullOrWhiteSpace(Model.Telefon) ? "-" : Model.Telefon)</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Adres Bilgileri</h2>
+                <table class="table table-bordered mb-0">
+                    <tr><th>İl</th><td>@(string.IsNullOrWhiteSpace(Model.AdresIl) ? "-" : Model.AdresIl)</td></tr>
+                    <tr><th>İlçe</th><td>@(string.IsNullOrWhiteSpace(Model.AdresIlce) ? "-" : Model.AdresIlce)</td></tr>
+                    <tr><th>Açık Adres</th><td>@(string.IsNullOrWhiteSpace(Model.AcikAdres) ? "-" : Model.AcikAdres)</td></tr>
+                </table>
+
+                <div class="d-flex gap-2 mt-4">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+                    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,68 @@
+@model OgrenciDersYonetim.Models.Entities.Not
+
+@{
+    ViewData["Title"] = "Not Detay";
+    var ortalamaClass = Model.Ortalama >= 90 ? "text-success fw-bold" : Model.Ortalama >= 70 ? "text-warning fw-bold" : "text-danger fw-bold";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">Not Detay</h1>
+
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Ogrenci</th>
+                        <td>@Model.Ogrenci.Ad @Model.Ogrenci.Soyad</td>
+                    </tr>
+                    <tr>
+                        <th>Ders</th>
+                        <td>@Model.DersAcilimi.Ders.DersKodu - @Model.DersAcilimi.Ders.DersAdi</td>
+                    </tr>
+                    <tr>
+                        <th>Vize</th>
+                        <td>@Model.Vize</td>
+                    </tr>
+                    <tr>
+                        <th>Final</th>
+                        <td>@Model.Final</td>
+                    </tr>
+                    <tr>
+                        <th>Ortalama</th>
+                        <td class="@ortalamaClass">@Model.Ortalama</td>
+                    </tr>
+                    <tr>
+                        <th>Harf Notu</th>
+                        <td>@Model.HarfNotu</td>
+                    </tr>
+                    <tr>
+                        <th>Durum</th>
+                        <td>
+                            <span class="badge @(Model.GectiMi ? "bg-success" : "bg-danger")">
+                                @(Model.GectiMi ? "Gecti" : "Kaldi")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Aciklama</th>
+                        <td>@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "-" : Model.Aciklama)</td>
+                    </tr>
+                    <tr>
+                        <th>Olusturma Tarihi</th>
+                        <td>@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                    <tr>
+                        <th>Guncellenme Tarihi</th>
+                        <td>@(Model.GuncellenmeTarihi.HasValue ? Model.GuncellenmeTarihi.Value.ToString("dd.MM.yyyy HH:mm") : "-")</td>
+                    </tr>
+                </table>
+
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Duzenle</a>
+                    <a asp-action="Index" class="btn btn-secondary">Geri Don</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

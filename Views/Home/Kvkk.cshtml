@@ -1,0 +1,107 @@
+@{
+    ViewData["Title"] = "KVKK Aydınlatma Metni";
+    var siteDomain = Configuration["Site:Domain"] ?? "ogrencisistem.com";
+    var supportEmail = Configuration["Site:SupportEmail"] ?? "destek@ogrencisistem.com";
+}
+
+<section class="auth-shell">
+    <div class="auth-backdrop"></div>
+
+    <div class="container-fluid">
+        <div class="row g-0 min-vh-100 align-items-center justify-content-center py-4">
+            <div class="col-lg-10 col-xl-8">
+                <div class="auth-panel shadow-lg">
+                    <article class="legal-card">
+                        <div class="legal-kicker">Demo Metin</div>
+                        <h1 class="legal-title">KVKK Aydınlatma Metni</h1>
+                        <p class="legal-lead">
+                            Bu metin, @siteDomain için hazırlanmış örnek bir KVKK aydınlatma metnidir.
+                            Canlı yayın öncesinde hukuk danışmanlığı ile gözden geçirilmelidir.
+                        </p>
+
+                        <section class="legal-section">
+                            <h2>1. Veri sorumlusu</h2>
+                            <p>
+                                Bu sistem kapsamında kişisel veriler, @siteDomain alan adı üzerinden hizmet veren
+                                Öğrenci Ders Yönetim Sistemi tarafından veri sorumlusu sıfatıyla işlenir.
+                            </p>
+                        </section>
+
+                        <section class="legal-section">
+                            <h2>2. İşlenen kişisel veriler</h2>
+                            <p>Hizmetin kapsamına göre aşağıdaki veriler işlenebilir:</p>
+                            <ul class="legal-list">
+                                <li>Kimlik ve kullanıcı bilgileri: ad, soyad, kullanıcı adı, okul numarası</li>
+                                <li>İletişim bilgileri: e-posta adresi</li>
+                                <li>Akademik bilgiler: bölüm, şube, ders, not, devamsızlık, ders materyali kayıtları</li>
+                                <li>İşlem güvenliği bilgileri: oturum kayıtları, parola sıfırlama talepleri ve zaman damgaları</li>
+                            </ul>
+                        </section>
+
+                        <section class="legal-section">
+                            <h2>3. Kişisel verilerin işlenme amaçları</h2>
+                            <ul class="legal-list">
+                                <li>Kullanıcı giriş ve yetkilendirme süreçlerini yürütmek</li>
+                                <li>Öğrenci, öğretmen ve yönetici panellerini role göre sunmak</li>
+                                <li>Not, yoklama, ders ve ders materyali süreçlerini yönetmek</li>
+                                <li>Parola yenileme, hesap güvenliği ve sistem sürekliliğini sağlamak</li>
+                                <li>Talep, destek ve teknik inceleme süreçlerini yürütmek</li>
+                            </ul>
+                        </section>
+
+                        <section class="legal-section">
+                            <h2>4. Hukuki sebepler</h2>
+                            <p>
+                                Kişisel veriler; bir sözleşmenin kurulması veya ifası, veri sorumlusunun hukuki yükümlülüklerini
+                                yerine getirmesi, bir hakkın tesisi veya korunması ve meşru menfaat gerekçeleri kapsamında
+                                KVKK'nın 5. maddesine uygun olarak işlenebilir.
+                            </p>
+                        </section>
+
+                        <section class="legal-section">
+                            <h2>5. Aktarım ve saklama</h2>
+                            <p>
+                                Veriler, hizmetin işletilmesi için gerekli teknik altyapı sağlayıcılarıyla sınırlı olmak üzere
+                                ve yalnızca işleme amacıyla bağlantılı, sınırlı ve ölçülü biçimde paylaşılabilir. Kişisel veriler,
+                                ilgili mevzuatta öngörülen süreler veya işleme amacı devam ettiği müddetçe saklanır.
+                            </p>
+                        </section>
+
+                        <section class="legal-section">
+                            <h2>6. İlgili kişinin hakları</h2>
+                            <p>KVKK'nın 11. maddesi kapsamında kullanıcılar aşağıdaki haklara sahiptir:</p>
+                            <ul class="legal-list">
+                                <li>Kişisel veri işlenip işlenmediğini öğrenme</li>
+                                <li>İşlenen verilere ilişkin bilgi talep etme</li>
+                                <li>Eksik veya yanlış işlenen verilerin düzeltilmesini isteme</li>
+                                <li>İşleme amacının ortadan kalkması halinde verilerin silinmesini veya yok edilmesini isteme</li>
+                                <li>Kanuna aykırı işleme nedeniyle zarara uğranması halinde tazminat talep etme</li>
+                            </ul>
+                        </section>
+
+                        <section class="legal-section">
+                            <h2>7. Başvuru yöntemi</h2>
+                            <p>
+                                KVKK kapsamındaki başvurular demo sistemde
+                                <a href="mailto:@supportEmail">@supportEmail</a>
+                                adresi üzerinden alınır.
+                            </p>
+                        </section>
+
+                        <section class="legal-section legal-note">
+                            <h2>Önemli not</h2>
+                            <p>
+                                Bu sayfa örnek amaçlı hazırlanmıştır. Kurumsal kullanım öncesinde gerçek veri akışları, saklama
+                                süreleri, üçüncü taraf hizmetler ve idari süreçler esas alınarak güncellenmelidir.
+                            </p>
+                        </section>
+
+                        <div class="legal-actions">
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Giriş sayfasına dön</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,304 @@
+@model OgrenciDashboardViewModel
+
+@{
+    ViewData["Title"] = "Öğrenci Paneli";
+}
+
+<!-- Hero Section -->
+<div class="mb-4">
+    <div class="role-hero role-hero-student shadow" style="border-radius: 1.5rem; position: relative; overflow: hidden;">
+        <!-- Decorative Background Element -->
+        <div style="position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%; pointer-events: none;"></div>
+        <div style="position: absolute; bottom: -30%; left: 10%; width: 200px; height: 200px; background: rgba(255,255,255,0.03); border-radius: 50%; pointer-events: none;"></div>
+        
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4 position-relative z-1" style="padding: 1rem 0.5rem;">
+            <div class="d-flex flex-column flex-sm-row align-items-center gap-4">
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilFotografUrl))
+                {
+                    <img src="@Model.ProfilFotografUrl" alt="Profil Fotoğrafı" class="role-hero-photo shadow-sm" style="width: 90px; height: 90px; border: 4px solid rgba(255,255,255,0.25);" />
+                }
+                else
+                {
+                    <div class="role-hero-photo shadow-sm d-flex align-items-center justify-content-center" style="width: 90px; height: 90px; border: 4px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.15);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-person text-white" viewBox="0 0 16 16">
+                          <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+                        </svg>
+                    </div>
+                }
+                <div class="text-center text-sm-start">
+                    <span class="admin-hero-kicker" style="color: rgba(255,255,255,0.85); font-size: 0.85rem; letter-spacing: 1px;">ÖĞRENCİ PANELİ</span>
+                    <h1 class="h2 mb-1 fw-bold text-white">@Model.OgrenciAdiSoyadi</h1>
+                    <div class="d-flex align-items-center justify-content-center justify-content-sm-start gap-2 text-white-50 mt-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-mortarboard-fill" viewBox="0 0 16 16">
+                          <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917z"/>
+                          <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466z"/>
+                        </svg>
+                        <span style="font-size: 0.95rem;">@Model.Bolum / @Model.Sinif-@Model.SubeKodu</span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <a asp-controller="Profil" asp-action="Index" class="btn btn-light rounded-pill px-4 py-2 fw-semibold shadow-sm transition-all hover-scale" style="font-size: 0.95rem;">
+                    Profili Görüntüle
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-4 mb-4 mt-2">
+    <!-- Stat 1 -->
+    <div class="col">
+        <div class="dash-stat-card dash-stat--blue h-100 position-relative" style="overflow: hidden;">
+            <div class="dash-stat-icon mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-book" viewBox="0 0 16 16">
+                  <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.814 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/>
+                </svg>
+            </div>
+            <div class="dash-stat-value">@Model.ToplamDers</div>
+            <div class="dash-stat-label">Kayıtlı Ders</div>
+            <div class="dash-stat-meta mt-1">Bu dönem aldığınız dersler</div>
+            <div style="position: absolute; right: -20px; bottom: -20px; opacity: 0.03; color: #1769e0;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="currentColor" class="bi bi-book" viewBox="0 0 16 16"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.814 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/></svg>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stat 2 -->
+    <div class="col">
+        <div class="dash-stat-card dash-stat--teal h-100 position-relative" style="overflow: hidden;">
+            <div class="dash-stat-icon mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check-circle" viewBox="0 0 16 16">
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                  <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/>
+                </svg>
+            </div>
+            <div class="dash-stat-value">@Model.GecenDers</div>
+            <div class="dash-stat-label">Geçilen Ders</div>
+            <div class="dash-stat-meta mt-1">Başarıyla tamamlananlar</div>
+            <div style="position: absolute; right: -20px; bottom: -20px; opacity: 0.03; color: #0f766e;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="currentColor" class="bi bi-check-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 3 -->
+    <div class="col">
+        <div class="dash-stat-card dash-stat--indigo h-100 position-relative" style="overflow: hidden;">
+            <div class="dash-stat-icon mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-graph-up-arrow" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd" d="M0 0h1v15h15v1H0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5"/>
+                </svg>
+            </div>
+            <div class="dash-stat-value">@Model.GenelOrtalama</div>
+            <div class="dash-stat-label">Genel Ortalama</div>
+            <div class="dash-stat-meta mt-1">Tüm dersler bazında</div>
+            <div style="position: absolute; right: -20px; bottom: -20px; opacity: 0.03; color: #4f46e5;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="currentColor" class="bi bi-graph-up-arrow" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M0 0h1v15h15v1H0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 4 -->
+    <div class="col">
+        <div class="dash-stat-card dash-stat--amber h-100 position-relative" style="overflow: hidden;">
+            <div class="dash-stat-icon mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-calendar-check" viewBox="0 0 16 16">
+                  <path d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+                  <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+                </svg>
+            </div>
+            <div class="dash-stat-value">@Model.ToplamYoklama</div>
+            <div class="dash-stat-label">İşlenen Ders</div>
+            <div class="dash-stat-meta mt-1">Toplam yoklama sayısı</div>
+            <div style="position: absolute; right: -20px; bottom: -20px; opacity: 0.03; color: #d97706;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="currentColor" class="bi bi-calendar-check" viewBox="0 0 16 16"><path d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 5 -->
+    <div class="col">
+        <div class="dash-stat-card dash-stat--rose h-100 position-relative" style="overflow: hidden;">
+            <div class="dash-stat-icon mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-exclamation-octagon" viewBox="0 0 16 16">
+                  <path d="M4.54.146A.5.5 0 0 1 4.893 0h6.214a.5.5 0 0 1 .353.146l4.394 4.394a.5.5 0 0 1 .146.353v6.214a.5.5 0 0 1-.146.353l-4.394 4.394a.5.5 0 0 1-.353.146H4.893a.5.5 0 0 1-.353-.146L.146 11.46A.5.5 0 0 1 0 11.107V4.893a.5.5 0 0 1 .146-.353zM5.1 1 1 5.1v5.8L5.1 15h5.8l4.1-4.1V5.1L10.9 1z"/>
+                  <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/>
+                </svg>
+            </div>
+            <div class="dash-stat-value">@Model.DevamsizlikSayisi</div>
+            <div class="dash-stat-label">Devamsızlık</div>
+            <div class="dash-stat-meta mt-1">Katılmadığınız oturumlar</div>
+            <div style="position: absolute; right: -20px; bottom: -20px; opacity: 0.03; color: #e11d48;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="currentColor" class="bi bi-exclamation-octagon" viewBox="0 0 16 16"><path d="M4.54.146A.5.5 0 0 1 4.893 0h6.214a.5.5 0 0 1 .353.146l4.394 4.394a.5.5 0 0 1 .146.353v6.214a.5.5 0 0 1-.146.353l-4.394 4.394a.5.5 0 0 1-.353.146H4.893a.5.5 0 0 1-.353-.146L.146 11.46A.5.5 0 0 1 0 11.107V4.893a.5.5 0 0 1 .146-.353zM5.1 1 1 5.1v5.8L5.1 15h5.8l4.1-4.1V5.1L10.9 1z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Shortcuts Grid -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <a asp-controller="BenimDerslerim" asp-action="Ogrenci" class="dash-shortcut text-decoration-none">
+            <span class="dash-shortcut-icon dash-icon--blue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-journal-text" viewBox="0 0 16 16">
+                  <path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/>
+                  <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/>
+                  <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z"/>
+                </svg>
+            </span>
+            <span class="dash-shortcut-title">Derslerim & Öğretmenler</span>
+            <span class="dash-shortcut-desc">Aldığınız dersleri, öğretmenlerinizi ve şube bilgilerinizi detaylı olarak inceleyin.</span>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a asp-controller="HaftalikDersNotu" asp-action="Ogrenci" class="dash-shortcut text-decoration-none">
+            <span class="dash-shortcut-icon dash-icon--violet">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-file-earmark-pdf" viewBox="0 0 16 16">
+                  <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/>
+                  <path d="M4.603 14.087a.8.8 0 0 1-.438-.42c-.195-.388-.13-.776.08-1.102.198-.307.526-.568.897-.787a7.7 7.7 0 0 1 1.482-.645 20 20 0 0 0 1.062-2.227 7.3 7.3 0 0 1-.43-1.295c-.086-.4-.119-.796-.046-1.136.075-.354.274-.672.65-.823.192-.077.4-.12.602-.077a.7.7 0 0 1 .477.365c.088.164.12.356.127.538.007.188-.012.396-.047.614-.084.51-.27 1.134-.52 1.794a11 11 0 0 0 .98 1.686 5.8 5.8 0 0 1 1.334.05c.364.066.734.195.96.465.12.144.193.32.2.518.007.192-.047.382-.138.563a1.04 1.04 0 0 1-.354.416.86.86 0 0 1-.51.138c-.331-.014-.654-.196-.933-.417a5.7 5.7 0 0 1-.911-.95 11.6 11.6 0 0 0-1.997.406 11.3 11.3 0 0 1-1.02 1.51c-.292.35-.609.656-.927.787a.8.8 0 0 1-.58.029m2.628-8.625c-.114-.308-.22-.589-.288-.813-.04-.131-.07-.268-.08-.4-.01-.13.003-.24.03-.319.014-.038.04-.075.092-.1.052-.025.109-.04.168-.04.059 0 .12.015.176.044.057.029.102.071.133.123.031.052.052.115.064.187.012.072.016.155.011.246-.005.091-.02.19-.044.298-.047.218-.116.466-.201.734a.8.8 0 0 0-.062-.016M6.417 13.02c.21-.4.43-.807.63-1.156-.232.083-.464.184-.687.29-.224.106-.442.224-.632.35-.19.125-.353.26-.465.397-.112.138-.173.275-.175.405-.002.13.056.248.146.335.09.088.21.144.343.153.132.008.27-.032.4-.112.13-.08.26-.204.375-.36a8.8 8.8 0 0 0 .365-.494h-.3ZM13 11.246c-.03-.092-.082-.163-.153-.207-.071-.044-.16-.062-.26-.048-.1.014-.216.056-.341.127-.124.072-.258.172-.395.302-.136.13-.271.292-.397.48-.126.188-.244.402-.346.638.257-.015.51-.057.75-.125.24-.068.468-.163.666-.282.198-.12.366-.263.488-.426.122-.163.18-.344.156-.511m-4.84-2.613a17 17 0 0 1-1.077 2.158c.28.16.577.303.882.428.305.124.62.228.937.31-.19-.48-.37-1.002-.533-1.554-.162-.553-.306-1.144-.424-1.761a2 2 0 0 0-.175.419"/>
+                </svg>
+            </span>
+            <span class="dash-shortcut-title">Ders Notları & Materyaller</span>
+            <span class="dash-shortcut-desc">Öğretmenlerinizin haftalık olarak paylaştığı ders notları ve dokümanlarına erişin.</span>
+        </a>
+    </div>
+</div>
+
+<!-- Tables Layout -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100 dashboard-section-card border-0">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold mb-0 text-dark">Derslerim</h2>
+                <a asp-controller="HaftalikDersNotu" asp-action="Ogrenci" class="btn btn-sm btn-light fw-medium border shadow-sm rounded-pill px-3">Tüm Notlar</a>
+            </div>
+            <div class="card-body px-4 pb-4 pt-2">
+                @if (Model.Dersler.Count == 0)
+                {
+                    <div class="alert alert-light border shadow-sm rounded-4 text-center py-4 text-muted">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-inboxes mb-2 text-secondary" viewBox="0 0 16 16">
+                          <path d="M4.98 1a.5.5 0 0 0-.39.188L1.54 5H6a.5.5 0 0 1 .5.5 1.5 1.5 0 0 0 3 0A.5.5 0 0 1 10 5h4.46l-3.05-3.812A.5.5 0 0 0 11.02 1H4.98zm9.954 5H10.45a2.5 2.5 0 0 1-4.9 0H1.066l.32 2.562A.5.5 0 0 0 1.88 9h12.24a.5.5 0 0 0 .494-.438L14.934 6zM3.809.563A1.5 1.5 0 0 1 4.981 0h6.038a1.5 1.5 0 0 1 1.172.563l3.7 4.625a.5.5 0 0 1 .105.374l-.39 3.124A1.5 1.5 0 0 1 14.12 10H1.88A1.5 1.5 0 0 1 .394 8.686l-.39-3.124a.5.5 0 0 1 .106-.374L3.81.563zM.125 11.17A.5.5 0 0 1 .5 11H6a.5.5 0 0 1 .5.5 1.5 1.5 0 0 0 3 0 .5.5 0 0 1 .5-.5h5.5a.5.5 0 0 1 .496.562l-.39 3.124A1.5 1.5 0 0 1 14.12 16H1.88a1.5 1.5 0 0 1-1.485-1.314l-.39-3.124a.5.5 0 0 1 .12-.392zM11.02 12H4.98a.5.5 0 0 0-.39.188L1.54 16h12.92l-3.05-3.812A.5.5 0 0 0 11.02 12z"/>
+                        </svg>
+                        <p class="mb-0">Kayıtlı dersiniz bulunmuyor.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive rounded-3 border">
+                        <table class="table table-hover table-borderless align-middle mb-0" style="min-width: 650px;">
+                            <thead class="bg-light text-secondary border-bottom">
+                                <tr style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                                    <th class="ps-3 py-3 fw-semibold text-uppercase">Ders</th>
+                                    <th class="py-3 fw-semibold text-uppercase">Öğretmen</th>
+                                    <th class="py-3 fw-semibold text-uppercase">Ortalama</th>
+                                    <th class="py-3 fw-semibold text-uppercase">Durum</th>
+                                    <th class="pe-3 py-3 text-end fw-semibold text-uppercase">Aksiyon</th>
+                                </tr>
+                            </thead>
+                            <tbody class="border-top-0">
+                            @foreach (var item in Model.Dersler)
+                            {
+                                <tr class="border-bottom">
+                                    <td class="ps-3 py-3">
+                                        <div class="fw-bold text-dark" style="font-size: 0.95rem;">@item.DersAdi</div>
+                                        <div class="text-muted" style="font-size: 0.8rem;">@item.DersKodu &bull; @item.SubeBilgisi</div>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="text-dark" style="font-size: 0.9rem;">@(string.IsNullOrWhiteSpace(item.OgretmenAdiSoyadi) ? "Atanmadı" : item.OgretmenAdiSoyadi)</span>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="fw-bold @(item.Ortalama >= 50 ? "text-success" : (item.Ortalama.HasValue ? "text-danger" : "text-muted"))">
+                                            @(item.Ortalama.HasValue ? item.Ortalama.Value.ToString("0.##") : "-")
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        @if (!string.IsNullOrWhiteSpace(item.HarfNotu))
+                                        {
+                                            var badgeClass = item.HarfNotu.StartsWith("F") ? "bg-danger-subtle text-danger border-danger" : "bg-success-subtle text-success border-success";
+                                            <span class="badge border rounded-pill px-2 py-1 @badgeClass" style="font-size: 0.75rem;">@item.HarfNotu</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted" style="font-size: 0.85rem;">Belirsiz</span>
+                                        }
+                                    </td>
+                                    <td class="pe-3 py-3 text-end">
+                                        <a asp-controller="HaftalikDersNotu" asp-action="Ogrenci" asp-route-dersAcilimiId="@item.DersAcilimiId" class="btn btn-sm btn-light border text-primary rounded-pill px-3 fw-medium hover-bg-primary-subtle transition-all">
+                                            Göz At
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100 dashboard-section-card border-0">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-2 px-4">
+                <h2 class="h5 fw-bold mb-0 text-dark">Son Notlar</h2>
+            </div>
+            <div class="card-body px-4 pb-4 pt-2">
+                @if (Model.SonNotlar.Count == 0)
+                {
+                    <div class="alert alert-light border shadow-sm rounded-4 text-center py-4 text-muted">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-bell-slash mb-2 text-secondary" viewBox="0 0 16 16">
+                          <path d="M5.164 14H15c-1.5-1-2-5.902-2-7 q0-.396-.06-.776L5.164 14zm6.208-10.44L10.22 2.404A4.996 4.996 0 0 0 8 2c-2.5 0-4 1.5-4 5.5q0 .261.026.541l-1.02 1.02Q3 8.653 3 8.5c0-4 1.5-5.5 4-5.5.94 0 1.834.284 2.57.76zM10 15a2 2 0 1 1-4 0h4zm-9.375.625a.53.53 0 0 0 .75.75l14.75-14.75a.53.53 0 0 0-.75-.75L.625 15.625z"/>
+                        </svg>
+                        <p class="mb-0">Açıklanmış yeni bir not bulunmuyor.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive rounded-3 border">
+                        <table class="table table-hover table-borderless align-middle mb-0">
+                            <thead class="bg-light text-secondary border-bottom">
+                                <tr style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                                    <th class="ps-3 py-3 fw-semibold text-uppercase">Ders</th>
+                                    <th class="py-3 fw-semibold text-uppercase text-center">Puan</th>
+                                    <th class="pe-3 py-3 text-end fw-semibold text-uppercase">Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody class="border-top-0">
+                            @foreach (var item in Model.SonNotlar)
+                            {
+                                <tr class="border-bottom">
+                                    <td class="ps-3 py-3">
+                                        <div class="fw-bold text-dark" style="font-size: 0.9rem;">@item.DersKodu</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.8rem; max-width: 140px;">@item.DersAdi</div>
+                                    </td>
+                                    <td class="py-3 text-center">
+                                        <span class="fw-bold" style="font-size: 1.05rem;">@item.Ortalama</span>
+                                    </td>
+                                    <td class="pe-3 py-3 text-end">
+                                        @if(item.GectiMi)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success rounded-pill px-2 py-1">Geçti</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger rounded-pill px-2 py-1">Kaldı</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-all { transition: all 0.2s ease-in-out; }
+    .hover-scale:hover { transform: scale(1.02); }
+    .hover-bg-primary-subtle:hover { background-color: #cce5ff !important; border-color: #b8daff !important; }
+</style>

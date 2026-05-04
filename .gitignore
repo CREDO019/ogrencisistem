@@ -1,0 +1,24 @@
+bin/
+obj/
+.DS_Store
+.vs/
+.vscode/
+.tmp-tests/
+
+# Local environment overrides
+appsettings.Local.json
+appsettings.Development.local.json
+
+# User-uploaded/generated content
+wwwroot/images/ogrenciler/*
+!wwwroot/images/ogrenciler/.gitkeep
+wwwroot/images/ogretmenler/*
+!wwwroot/images/ogretmenler/.gitkeep
+wwwroot/docs/haftalik-ders-notlari/*
+!wwwroot/docs/haftalik-ders-notlari/.gitkeep
+
+# Temporary/support artifacts
+*.docx
+*.zip
+OgrenciDersYonetim.demo-seed.sql
+OgrenciDersYonetim.full-demo*
