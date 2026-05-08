@@ -1,0 +1,130 @@
+@model UniversiteFormViewModel
+
+@{
+    ViewData["Title"] = "Universite Duzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-1">Universite Duzenle</h1>
+                <p class="text-muted mb-4">Kurumsal bilgiler ve ana admin hesabini guncelleyin.</p>
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="row g-4">
+                    @Html.AntiForgeryToken()
+
+                    <div class="col-12">
+                        <h2 class="h6 text-uppercase text-muted mb-0">Universite Bilgileri</h2>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label asp-for="Ad" class="form-label"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="KisaAd" class="form-label"></label>
+                        <input asp-for="KisaAd" class="form-control" />
+                        <span asp-validation-for="KisaAd" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="WebAdresi" class="form-label"></label>
+                        <input asp-for="WebAdresi" class="form-control" />
+                        <span asp-validation-for="WebAdresi" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="KurumsalEposta" class="form-label"></label>
+                        <input asp-for="KurumsalEposta" class="form-control" />
+                        <span asp-validation-for="KurumsalEposta" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Telefon" class="form-label"></label>
+                        <input asp-for="Telefon" class="form-control" />
+                        <span asp-validation-for="Telefon" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="RektorlukTelefonu" class="form-label"></label>
+                        <input asp-for="RektorlukTelefonu" class="form-control" />
+                        <span asp-validation-for="RektorlukTelefonu" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="OgrenciIsleriTelefonu" class="form-label"></label>
+                        <input asp-for="OgrenciIsleriTelefonu" class="form-control" />
+                        <span asp-validation-for="OgrenciIsleriTelefonu" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="AdresIl" class="form-label"></label>
+                        <input asp-for="AdresIl" class="form-control" />
+                        <span asp-validation-for="AdresIl" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="AdresIlce" class="form-label"></label>
+                        <input asp-for="AdresIlce" class="form-control" />
+                        <span asp-validation-for="AdresIlce" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="PostaKodu" class="form-label"></label>
+                        <input asp-for="PostaKodu" class="form-control" />
+                        <span asp-validation-for="PostaKodu" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="KurulusYili" class="form-label"></label>
+                        <input asp-for="KurulusYili" class="form-control" />
+                        <span asp-validation-for="KurulusYili" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="AcikAdres" class="form-label"></label>
+                        <textarea asp-for="AcikAdres" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="AcikAdres" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <h2 class="h6 text-uppercase text-muted mb-0">Ana Admin Hesabi</h2>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="AdminAdSoyad" class="form-label"></label>
+                        <input asp-for="AdminAdSoyad" class="form-control" />
+                        <span asp-validation-for="AdminAdSoyad" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="AdminUserName" class="form-label"></label>
+                        <input asp-for="AdminUserName" class="form-control" />
+                        <span asp-validation-for="AdminUserName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="AdminEmail" class="form-label"></label>
+                        <input asp-for="AdminEmail" class="form-control" />
+                        <span asp-validation-for="AdminEmail" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="AdminPassword" class="form-label"></label>
+                        <input asp-for="AdminPassword" class="form-control" />
+                        <div class="form-text">Bos birakilirsa mevcut sifre korunur.</div>
+                        <span asp-validation-for="AdminPassword" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="AdminConfirmPassword" class="form-label"></label>
+                        <input asp-for="AdminConfirmPassword" class="form-control" />
+                        <span asp-validation-for="AdminConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="AktifMi" class="form-check-input" />
+                            <label asp-for="AktifMi" class="form-check-label"></label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Guncelle</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Geri Don</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

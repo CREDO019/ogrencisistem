@@ -71,7 +71,7 @@ public class AccountController : Controller
             return RedirectToAction(nameof(Login));
         }
 
-        if (User.Identity?.IsAuthenticated == true && !User.IsInRole(UserRoles.Admin))
+        if (User.Identity?.IsAuthenticated == true && !User.HasAdminPanelAccess())
         {
             return RedirectToRoleHome(HttpContext.Session.GetString(SessionKeys.Rol));
         }
@@ -263,13 +263,14 @@ public class AccountController : Controller
             return true;
         }
 
-        return User.Identity?.IsAuthenticated == true && User.IsInRole(UserRoles.Admin);
+        return User.Identity?.IsAuthenticated == true && User.HasAdminPanelAccess();
     }
 
     private IActionResult RedirectToRoleHome(string? rol)
     {
         return rol switch
         {
+            UserRoles.ProjeAdmin => RedirectToAction("AdminDashboard", "Home"),
             UserRoles.Admin => RedirectToAction("AdminDashboard", "Home"),
             UserRoles.Ogretmen => RedirectToAction("TeacherDashboard", "Home"),
             UserRoles.Ogrenci => RedirectToAction("StudentDashboard", "Home"),

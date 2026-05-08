@@ -1,15 +1,19 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using OgrenciDersYonetim.Data;
 using OgrenciDersYonetim.Services;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 var siteBaseUrl = builder.Configuration["Site:BaseUrl"]?.Trim();
 var siteDomain = builder.Configuration["Site:Domain"]?.Trim();
-var applyMigrationsOnStartup = builder.Environment.IsDevelopment() ||
-    builder.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup");
+var applyMigrationsOnStartup = builder.Configuration.GetValue<bool>(
+    "Database:ApplyMigrationsOnStartup",
+    defaultValue: builder.Environment.IsDevelopment());
 
 if (!builder.Environment.IsDevelopment())
 {
@@ -57,7 +61,10 @@ builder.Services.AddSession(options =>
 });
 
 builder.Services
-    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddAuthentication(options =>
+    {
+        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    })
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
@@ -67,6 +74,21 @@ builder.Services
         options.SlidingExpiration = true;
         options.Cookie.HttpOnly = true;
         options.Cookie.Name = ".OgrenciDersYonetim.Auth";
+    })
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        var secret = builder.Configuration["Jwt:Secret"] ?? "fallback-secret-key-32-characters!!";
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -87,7 +109,24 @@ builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<NotHesaplamaService>();
 builder.Services.AddScoped<ProfilFotografService>();
 builder.Services.AddScoped<HaftalikDersNotuDosyaService>();
+builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddSingleton<AdresJsonService>();
+
+// CORS — Flutter emülatör ve geliştirme ortamı için
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("MobilPolicy", policy =>
+    {
+        policy
+            .WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
@@ -98,11 +137,33 @@ if (applyMigrationsOnStartup)
     await dbContext.Database.MigrateAsync();
 }
 
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// API isteklerinde DB hatalarını JSON olarak döndür
+app.Use(async (context, next) =>
+{
+    try { await next(); }
+    catch (Microsoft.Data.SqlClient.SqlException sqlEx)
+        when (context.Request.Path.StartsWithSegments("/api"))
+    {
+        context.Response.StatusCode = 503;
+        context.Response.ContentType = "application/json";
+        await context.Response.WriteAsJsonAsync(new
+        {
+            success = false,
+            message = "Veritabanı bağlantı hatası. Lütfen daha sonra tekrar deneyin.",
+            detail = app.Environment.IsDevelopment() ? sqlEx.Message : null
+        });
+    }
+});
 
 app.UseForwardedHeaders();
 
@@ -126,11 +187,21 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 
+app.UseCors("MobilPolicy");
 app.UseRouting();
 
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "ok",
+    app = "OgrenciDersYonetim",
+    environment = app.Environment.EnvironmentName
+})).AllowAnonymous();
+
+app.MapControllers(); // API route'ları ([ApiController] attribute'lu)
 
 app.MapControllerRoute(
     name: "default",

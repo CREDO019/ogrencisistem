@@ -36,11 +36,12 @@ ASP.NET Core MVC ve Entity Framework Core kullanilarak gelistirilmis, admin, ogr
 
 1. Bu repoyu klonlayin.
 2. SQL Server uzerinde bos bir veritabani olusturun.
-3. `appsettings.json` icindeki placeholder `DefaultConnection` degerini kendi ortam bilginizle degistirin
-   veya ortam bazli bir config dosyasi kullanin.
-4. Veritabani semasini olusturmak icin `OgrenciDersYonetim.sql` dosyasini calistirin
+3. `appsettings.Development.example.json` dosyasini referans alip kendi makinenizde
+   `appsettings.Development.json` olusturun ve veritabani baglantinizi oraya yazin.
+4. Gerekirse `appsettings.Production.json` icindeki placeholder alanlari kendi sunucu ortaminiza gore guncelleyin.
+5. Veritabani semasini olusturmak icin `OgrenciDersYonetim.sql` dosyasini calistirin
    veya EF Core migration altyapisini kullanin.
-5. Uygulamayi calistirin.
+6. Uygulamayi calistirin.
 
 ## Ornek Dosyalar
 
@@ -52,6 +53,7 @@ ASP.NET Core MVC ve Entity Framework Core kullanilarak gelistirilmis, admin, ogr
 Bu repo public paylasim icin temizlenmistir:
 
 - canli/veri tabani sifreleri dahil edilmemistir
+- local `appsettings.Development.json` dosyasi repoya dahil edilmez
 - user-upload klasorleri repodan haric tutulmustur
 - gercek ogrenci/ogretmen gorselleri ve dokumanlari cikarilmistir
-- demo ortama ozel seed dosyalari repoya dahil edilmemistir
+- demo ortama ozel reset/seed araclari repoya dahil edilmemistir

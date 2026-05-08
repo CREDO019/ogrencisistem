@@ -11,7 +11,7 @@ using OgrenciDersYonetim.Services;
 
 namespace OgrenciDersYonetim.Controllers;
 
-[Authorize(Roles = UserRoles.Admin)]
+[Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin)]
 [SessionAuthorize]
 public class DersAcilimiController : Controller
 {
@@ -32,12 +32,19 @@ public class DersAcilimiController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var query = _context.DersAcilimlari
             .Include(x => x.Ders)
             .Include(x => x.Ogretmen)
             .Include(x => x.Sube)
             .ThenInclude(x => x!.Bolum)
-            .Where(x => x.KullaniciId == userId.Value);
+            .AsQueryable();
+
+        if (!isProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == userId.Value);
+        }
 
         if (!string.IsNullOrWhiteSpace(arananDers))
         {
@@ -64,8 +71,13 @@ public class DersAcilimiController : Controller
             .ToListAsync();
 
         ViewBag.ArananDers = arananDers;
-        ViewBag.OgretmenListesi = await _context.Ogretmenler
-            .Where(x => x.KullaniciId == userId.Value)
+        var ogretmenQuery = _context.Ogretmenler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            ogretmenQuery = ogretmenQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        ViewBag.OgretmenListesi = await ogretmenQuery
             .OrderBy(x => x.Ad)
             .ThenBy(x => x.Soyad)
             .Select(x => new SelectListItem
@@ -75,8 +87,13 @@ public class DersAcilimiController : Controller
                 Selected = ogretmenId.HasValue && ogretmenId.Value == x.Id
             })
             .ToListAsync();
-        ViewBag.BolumListesi = await _context.Bolumler
-            .Where(x => x.KullaniciId == userId.Value)
+        var bolumQuery = _context.Bolumler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            bolumQuery = bolumQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        ViewBag.BolumListesi = await bolumQuery
             .OrderBy(x => x.Ad)
             .Select(x => new SelectListItem
             {
@@ -112,7 +129,8 @@ public class DersAcilimiController : Controller
             return View(model);
         }
 
-        if (!await IsValidSelectionAsync(model, userId.Value))
+        var createScope = await ResolveCreateScopeAsync(model, userId.Value);
+        if (createScope is null)
         {
             ModelState.AddModelError(string.Empty, "Gecerli ders, ogretmen ve sube seciniz.");
             model = await FillListsAsync(model);
@@ -123,7 +141,7 @@ public class DersAcilimiController : Controller
         var donem = model.Donem.Trim();
 
         if (await _context.DersAcilimlari.AnyAsync(x =>
-                x.KullaniciId == userId.Value &&
+                x.KullaniciId == createScope.OwnerUserId &&
                 x.DersId == model.DersId &&
                 x.SubeId == model.SubeId &&
                 x.AkademikYil == yil &&
@@ -136,7 +154,8 @@ public class DersAcilimiController : Controller
 
         _context.DersAcilimlari.Add(new DersAcilimi
         {
-            KullaniciId = userId.Value,
+            KullaniciId = createScope.OwnerUserId,
+            UniversiteId = createScope.UniversiteId,
             DersId = model.DersId,
             OgretmenId = model.OgretmenId,
             SubeId = model.SubeId,
@@ -159,8 +178,10 @@ public class DersAcilimiController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var kayit = await _context.DersAcilimlari
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (kayit is null)
         {
@@ -190,6 +211,8 @@ public class DersAcilimiController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         if (!ModelState.IsValid)
         {
             model = await FillListsAsync(model);
@@ -197,14 +220,15 @@ public class DersAcilimiController : Controller
         }
 
         var kayit = await _context.DersAcilimlari
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (kayit is null)
         {
             return NotFound();
         }
 
-        if (!await IsValidSelectionAsync(model, userId.Value))
+        var createScope = await ResolveCreateScopeAsync(model, userId.Value);
+        if (createScope is null)
         {
             ModelState.AddModelError(string.Empty, "Gecerli ders, ogretmen ve sube seciniz.");
             model = await FillListsAsync(model);
@@ -215,7 +239,7 @@ public class DersAcilimiController : Controller
         var donem = model.Donem.Trim();
 
         if (await _context.DersAcilimlari.AnyAsync(x =>
-                x.KullaniciId == userId.Value &&
+                x.KullaniciId == createScope.OwnerUserId &&
                 x.DersId == model.DersId &&
                 x.SubeId == model.SubeId &&
                 x.AkademikYil == yil &&
@@ -230,6 +254,8 @@ public class DersAcilimiController : Controller
         kayit.DersId = model.DersId;
         kayit.OgretmenId = model.OgretmenId;
         kayit.SubeId = model.SubeId;
+        kayit.KullaniciId = createScope.OwnerUserId;
+        kayit.UniversiteId = createScope.UniversiteId;
         kayit.AkademikYil = yil;
         kayit.Donem = donem;
 
@@ -248,8 +274,10 @@ public class DersAcilimiController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var kayit = await _context.DersAcilimlari
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (kayit is null)
         {
@@ -272,12 +300,46 @@ public class DersAcilimiController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task<bool> IsValidSelectionAsync(DersAcilimiFormViewModel model, int userId)
+    private async Task<CreateScope?> ResolveCreateScopeAsync(DersAcilimiFormViewModel model, int userId)
     {
-        var dersVarMi = await _context.Dersler.AnyAsync(x => x.Id == model.DersId && x.KullaniciId == userId);
-        var ogretmenVarMi = await _context.Ogretmenler.AnyAsync(x => x.Id == model.OgretmenId && x.KullaniciId == userId);
-        var subeVarMi = await _context.Subeler.AnyAsync(x => x.Id == model.SubeId && x.KullaniciId == userId);
-        return dersVarMi && ogretmenVarMi && subeVarMi;
+        var isProjectAdmin = User.IsProjectAdmin();
+
+        var ders = await _context.Dersler
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == model.DersId && (isProjectAdmin || x.KullaniciId == userId));
+        var ogretmen = await _context.Ogretmenler
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == model.OgretmenId && (isProjectAdmin || x.KullaniciId == userId));
+        var sube = await _context.Subeler
+            .AsNoTracking()
+            .Include(x => x.Bolum)
+            .FirstOrDefaultAsync(x => x.Id == model.SubeId && (isProjectAdmin || x.KullaniciId == userId));
+
+        if (ders is null || ogretmen is null || sube is null)
+        {
+            return null;
+        }
+
+        if (ders.KullaniciId != ogretmen.KullaniciId || ders.KullaniciId != sube.KullaniciId)
+        {
+            return null;
+        }
+
+        var universiteId = ders.UniversiteId ?? ogretmen.UniversiteId ?? sube.UniversiteId ?? sube.Bolum?.UniversiteId;
+        var universiteUyumsuz = (ders.UniversiteId.HasValue && universiteId.HasValue && ders.UniversiteId != universiteId)
+            || (ogretmen.UniversiteId.HasValue && universiteId.HasValue && ogretmen.UniversiteId != universiteId)
+            || (sube.UniversiteId.HasValue && universiteId.HasValue && sube.UniversiteId != universiteId);
+
+        if (universiteUyumsuz)
+        {
+            return null;
+        }
+
+        return new CreateScope
+        {
+            OwnerUserId = ders.KullaniciId,
+            UniversiteId = universiteId
+        };
     }
 
     private async Task<DersAcilimiFormViewModel> FillListsAsync(DersAcilimiFormViewModel model)
@@ -288,8 +350,15 @@ public class DersAcilimiController : Controller
             return model;
         }
 
-        model.DersListesi = await _context.Dersler
-            .Where(x => x.KullaniciId == userId.Value)
+        var isProjectAdmin = User.IsProjectAdmin();
+
+        var dersQuery = _context.Dersler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            dersQuery = dersQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        model.DersListesi = await dersQuery
             .OrderBy(x => x.DersKodu)
             .Select(x => new SelectListItem
             {
@@ -298,8 +367,13 @@ public class DersAcilimiController : Controller
             })
             .ToListAsync();
 
-        model.OgretmenListesi = await _context.Ogretmenler
-            .Where(x => x.KullaniciId == userId.Value)
+        var ogretmenQuery = _context.Ogretmenler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            ogretmenQuery = ogretmenQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        model.OgretmenListesi = await ogretmenQuery
             .OrderBy(x => x.Ad)
             .ThenBy(x => x.Soyad)
             .Select(x => new SelectListItem
@@ -309,8 +383,13 @@ public class DersAcilimiController : Controller
             })
             .ToListAsync();
 
-        model.SubeListesi = await _context.Subeler
-            .Where(x => x.KullaniciId == userId.Value)
+        var subeQuery = _context.Subeler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            subeQuery = subeQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        model.SubeListesi = await subeQuery
             .OrderBy(x => x.Bolum.Ad)
             .ThenBy(x => x.SinifSeviyesi)
             .ThenBy(x => x.SubeKodu)
@@ -327,5 +406,11 @@ public class DersAcilimiController : Controller
     private int? GetUserId()
     {
         return HttpContext.Session.GetInt32(SessionKeys.UserId);
+    }
+
+    private sealed class CreateScope
+    {
+        public int OwnerUserId { get; set; }
+        public int? UniversiteId { get; set; }
     }
 }

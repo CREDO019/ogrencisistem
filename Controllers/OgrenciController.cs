@@ -11,7 +11,7 @@ using OgrenciDersYonetim.Services;
 
 namespace OgrenciDersYonetim.Controllers;
 
-[Authorize(Roles = UserRoles.Admin)]
+[Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin)]
 [SessionAuthorize]
 public class OgrenciController : Controller
 {
@@ -37,10 +37,17 @@ public class OgrenciController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var query = _context.Ogrenciler
             .Include(x => x.Sube)
             .ThenInclude(x => x!.Bolum)
-            .Where(x => x.KullaniciId == userId.Value);
+            .AsQueryable();
+
+        if (!isProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == userId.Value);
+        }
 
         if (!string.IsNullOrWhiteSpace(arananIsim))
         {
@@ -74,8 +81,13 @@ public class OgrenciController : Controller
 
         ViewBag.ArananIsim = arananIsim;
         ViewBag.Numara = numara;
-        ViewBag.BolumListesi = await _context.Bolumler
-            .Where(x => x.KullaniciId == userId.Value)
+        var bolumQuery = _context.Bolumler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            bolumQuery = bolumQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        ViewBag.BolumListesi = await bolumQuery
             .OrderBy(x => x.Ad)
             .Select(x => new SelectListItem
             {
@@ -84,8 +96,14 @@ public class OgrenciController : Controller
                 Selected = bolumId.HasValue && bolumId.Value == x.Id
             })
             .ToListAsync();
-        ViewBag.SubeListesi = await _context.Subeler
-            .Where(x => x.KullaniciId == userId.Value && (!bolumId.HasValue || bolumId.Value == 0 || x.BolumId == bolumId.Value))
+        var subeQuery = _context.Subeler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            subeQuery = subeQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        ViewBag.SubeListesi = await subeQuery
+            .Where(x => !bolumId.HasValue || bolumId.Value == 0 || x.BolumId == bolumId.Value)
             .OrderBy(x => x.Bolum.Ad)
             .ThenBy(x => x.SinifSeviyesi)
             .ThenBy(x => x.SubeKodu)
@@ -108,22 +126,29 @@ public class OgrenciController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var ogrenci = await _context.Ogrenciler
             .Include(x => x.Sube)
             .ThenInclude(x => x!.Bolum)
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (ogrenci is null)
         {
             return NotFound();
         }
 
-        var notlar = await _context.Notlar
+        var notQuery = _context.Notlar
             .Include(x => x.DersAcilimi)
             .ThenInclude(x => x.Ders)
-            .Where(x => x.KullaniciId == userId.Value && x.OgrenciId == id)
-            .OrderBy(x => x.DersAcilimi.Ders.DersKodu)
-            .ToListAsync();
+            .Where(x => x.OgrenciId == id);
+
+        if (!isProjectAdmin)
+        {
+            notQuery = notQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        var notlar = await notQuery.OrderBy(x => x.DersAcilimi.Ders.DersKodu).ToListAsync();
 
         ViewBag.Notlar = notlar;
         ViewBag.ToplamDers = notlar.Count;
@@ -150,6 +175,8 @@ public class OgrenciController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         if (!ModelState.IsValid)
         {
             model = await FillListsAsync(model);
@@ -158,7 +185,7 @@ public class OgrenciController : Controller
 
         var sube = await _context.Subeler
             .Include(x => x.Bolum)
-            .FirstOrDefaultAsync(x => x.Id == model.SubeId && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == model.SubeId && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (sube is null)
         {
@@ -167,8 +194,10 @@ public class OgrenciController : Controller
             return View(model);
         }
 
+        var ownerUserId = sube.KullaniciId;
+        var universiteId = sube.UniversiteId ?? sube.Bolum.UniversiteId;
         var numaraVarMi = await _context.Ogrenciler
-            .AnyAsync(x => x.KullaniciId == userId.Value && x.Numara == model.Numara.Trim());
+            .AnyAsync(x => x.KullaniciId == ownerUserId && x.Numara == model.Numara.Trim());
 
         if (numaraVarMi)
         {
@@ -246,7 +275,8 @@ public class OgrenciController : Controller
             AdresMahalle = null,
             PostaKodu = null,
             AcikAdres = model.AcikAdres.Trim(),
-            KullaniciId = userId.Value
+            UniversiteId = universiteId,
+            KullaniciId = ownerUserId
         };
 
         _context.Ogrenciler.Add(ogrenci);
@@ -261,6 +291,7 @@ public class OgrenciController : Controller
             Rol = UserRoles.Ogrenci,
             AktifMi = true,
             OlusturmaTarihi = DateTime.Now,
+            UniversiteId = universiteId,
             BagliOgrenciId = ogrenci.Id
         });
 
@@ -280,8 +311,10 @@ public class OgrenciController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var ogrenci = await _context.Ogrenciler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (ogrenci is null)
         {
@@ -329,6 +362,8 @@ public class OgrenciController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         if (!ModelState.IsValid)
         {
             model = await FillListsAsync(model);
@@ -336,7 +371,7 @@ public class OgrenciController : Controller
         }
 
         var ogrenci = await _context.Ogrenciler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (ogrenci is null)
         {
@@ -345,7 +380,7 @@ public class OgrenciController : Controller
 
         var sube = await _context.Subeler
             .Include(x => x.Bolum)
-            .FirstOrDefaultAsync(x => x.Id == model.SubeId && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == model.SubeId && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (sube is null)
         {
@@ -354,8 +389,10 @@ public class OgrenciController : Controller
             return View(model);
         }
 
+        var ownerUserId = sube.KullaniciId;
+        var universiteId = sube.UniversiteId ?? sube.Bolum.UniversiteId;
         var numaraVarMi = await _context.Ogrenciler
-            .AnyAsync(x => x.KullaniciId == userId.Value && x.Numara == model.Numara.Trim() && x.Id != id);
+            .AnyAsync(x => x.KullaniciId == ownerUserId && x.Numara == model.Numara.Trim() && x.Id != id);
 
         if (numaraVarMi)
         {
@@ -382,6 +419,7 @@ public class OgrenciController : Controller
         ogrenci.SubeId = sube.Id;
         ogrenci.Bolum = sube.Bolum.Ad;
         ogrenci.Sinif = sube.SinifSeviyesi;
+        ogrenci.KullaniciId = ownerUserId;
         ogrenci.ProfilFotografUrl = uploadResult.FilePath;
         ogrenci.TcKimlikNo = model.TcKimlikNo.Trim();
         ogrenci.DogumTarihi = model.DogumTarihi;
@@ -395,6 +433,7 @@ public class OgrenciController : Controller
         ogrenci.AdresMahalle = null;
         ogrenci.PostaKodu = null;
         ogrenci.AcikAdres = model.AcikAdres.Trim();
+        ogrenci.UniversiteId = universiteId;
 
         var bagliKullanici = await _context.Kullanicilar
             .FirstOrDefaultAsync(x => x.BagliOgrenciId == ogrenci.Id);
@@ -428,6 +467,7 @@ public class OgrenciController : Controller
             bagliKullanici.AdSoyad = ogrenci.Ad + " " + ogrenci.Soyad;
             bagliKullanici.Email = hesapEmail;
             bagliKullanici.UserName = kullaniciAdi;
+            bagliKullanici.UniversiteId = universiteId;
 
             if (!string.IsNullOrWhiteSpace(model.Sifre))
             {
@@ -451,8 +491,10 @@ public class OgrenciController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var ogrenci = await _context.Ogrenciler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (ogrenci is null)
         {
@@ -482,8 +524,14 @@ public class OgrenciController : Controller
             return model;
         }
 
-        model.SubeListesi = await _context.Subeler
-            .Where(x => x.KullaniciId == userId.Value)
+        var isProjectAdmin = User.IsProjectAdmin();
+        var subeQuery = _context.Subeler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            subeQuery = subeQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        model.SubeListesi = await subeQuery
             .OrderBy(x => x.Bolum.Ad)
             .ThenBy(x => x.SinifSeviyesi)
             .ThenBy(x => x.SubeKodu)

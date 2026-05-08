@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Admin Dashboard";
+    var isProjectAdmin = string.Equals(Model.Rol, "Proje Admin", StringComparison.OrdinalIgnoreCase);
 }
 
 @* ── Hero ── *@
@@ -9,11 +10,13 @@
     <div class="admin-hero shadow-sm">
         <div class="admin-hero-body">
             <span class="admin-hero-kicker">
-                <i class="bi bi-grid-3x3-gap-fill me-1"></i>Yönetim Paneli
+                <i class="bi bi-grid-3x3-gap-fill me-1"></i>@(isProjectAdmin ? "Merkezi Yonetim" : "Yonetim Paneli")
             </span>
             <h1 class="admin-hero-title">Hoş geldiniz, @Model.KullaniciAdi</h1>
             <p class="admin-hero-subtitle">
-                Öğrenci, öğretmen, ders ve akademik işlemleri tek ekrandan yönetebilirsiniz.
+                @(isProjectAdmin
+                    ? "Tum ogrenci isleri panellerini ve kurum verilerini tek ekrandan denetleyebilirsiniz."
+                    : "Ogrenci, ogretmen, ders ve akademik islemleri tek ekrandan yonetebilirsiniz.")
             </p>
         </div>
         @if (!string.IsNullOrWhiteSpace(Model.Rol))
@@ -27,21 +30,21 @@
 <p class="dash-section-label">Hızlı Erişim</p>
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-6 col-xl-3">
-        <a asp-controller="Ogrenci" asp-action="Index" class="dash-shortcut text-decoration-none">
+        <a asp-controller="@(isProjectAdmin ? "Universite" : "Ogrenci")" asp-action="Index" class="dash-shortcut text-decoration-none">
             <span class="dash-shortcut-icon dash-icon--blue">
-                <i class="bi bi-people-fill"></i>
+                <i class="bi @(isProjectAdmin ? "bi-buildings-fill" : "bi-people-fill")"></i>
             </span>
-            <span class="dash-shortcut-title">Öğrenciler</span>
-            <span class="dash-shortcut-desc">Kayıtları listele ve yönet</span>
+            <span class="dash-shortcut-title">@(isProjectAdmin ? "Universiteler" : "Ogrenciler")</span>
+            <span class="dash-shortcut-desc">@(isProjectAdmin ? "Kurum kayitlarini ve ana bilgileri yonet" : "Kayitlari listele ve yonet")</span>
         </a>
     </div>
     <div class="col-6 col-md-6 col-xl-3">
-        <a asp-controller="Ogretmen" asp-action="Index" class="dash-shortcut text-decoration-none">
+        <a asp-controller="@(isProjectAdmin ? "Fakulte" : "Ogretmen")" asp-action="Index" class="dash-shortcut text-decoration-none">
             <span class="dash-shortcut-icon dash-icon--teal">
-                <i class="bi bi-person-badge-fill"></i>
+                <i class="bi @(isProjectAdmin ? "bi-bank2" : "bi-person-badge-fill")"></i>
             </span>
-            <span class="dash-shortcut-title">Öğretmenler</span>
-            <span class="dash-shortcut-desc">Profilleri ve hesapları düzenle</span>
+            <span class="dash-shortcut-title">@(isProjectAdmin ? "Fakulteler" : "Ogretmenler")</span>
+            <span class="dash-shortcut-desc">@(isProjectAdmin ? "Universitelere bagli fakulte yapisini yonet" : "Profilleri ve hesaplari duzenle")</span>
         </a>
     </div>
     <div class="col-6 col-md-6 col-xl-3">
@@ -50,7 +53,7 @@
                 <i class="bi bi-book-fill"></i>
             </span>
             <span class="dash-shortcut-title">Ders Açılımları</span>
-            <span class="dash-shortcut-desc">Ders, şube ve öğretmen eşleştir</span>
+            <span class="dash-shortcut-desc">@(isProjectAdmin ? "Tum acilimlari kurum bazli izle" : "Ders, sube ve ogretmen eslestir")</span>
         </a>
     </div>
     <div class="col-6 col-md-6 col-xl-3">
@@ -59,7 +62,7 @@
                 <i class="bi bi-clipboard2-check-fill"></i>
             </span>
             <span class="dash-shortcut-title">Notlar</span>
-            <span class="dash-shortcut-desc">Not ve durumları takip et</span>
+            <span class="dash-shortcut-desc">@(isProjectAdmin ? "Tum kurum not akisini denetle" : "Not ve durumlari takip et")</span>
         </a>
     </div>
 </div>
@@ -67,6 +70,27 @@
 @* ── İstatistikler ── *@
 <p class="dash-section-label">Genel İstatistikler</p>
 <div class="row g-3">
+
+    @if (isProjectAdmin)
+    {
+        <div class="col-6 col-md-4 col-xl-3">
+            <div class="dash-stat-card dash-stat--blue h-100">
+                <div class="dash-stat-icon"><i class="bi bi-buildings"></i></div>
+                <div class="dash-stat-value">@Model.ToplamUniversite</div>
+                <div class="dash-stat-label">Toplam Universite</div>
+                <div class="dash-stat-meta">Merkezden yonetilen kurum sayisi</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-3">
+            <div class="dash-stat-card dash-stat--teal h-100">
+                <div class="dash-stat-icon"><i class="bi bi-bank"></i></div>
+                <div class="dash-stat-value">@Model.ToplamFakulte</div>
+                <div class="dash-stat-label">Toplam Fakulte</div>
+                <div class="dash-stat-meta">Universitelere bagli fakulte kayitlari</div>
+            </div>
+        </div>
+    }
 
     <div class="col-6 col-md-4 col-xl-3">
         <div class="dash-stat-card dash-stat--blue h-100">

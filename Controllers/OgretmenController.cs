@@ -11,7 +11,7 @@ using OgrenciDersYonetim.Services;
 
 namespace OgrenciDersYonetim.Controllers;
 
-[Authorize(Roles = UserRoles.Admin)]
+[Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin)]
 [SessionAuthorize]
 public class OgretmenController : Controller
 {
@@ -37,9 +37,16 @@ public class OgretmenController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var query = _context.Ogretmenler
             .Include(x => x.Bolum)
-            .Where(x => x.KullaniciId == userId.Value);
+            .AsQueryable();
+
+        if (!isProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == userId.Value);
+        }
 
         if (!string.IsNullOrWhiteSpace(arananIsim))
         {
@@ -66,8 +73,13 @@ public class OgretmenController : Controller
             .ThenBy(x => x.Soyad)
             .ToListAsync();
 
-        var bolumListesi = await _context.Bolumler
-            .Where(x => x.KullaniciId == userId.Value)
+        var bolumQuery = _context.Bolumler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            bolumQuery = bolumQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        var bolumListesi = await bolumQuery
             .OrderBy(x => x.Ad)
             .Select(x => new SelectListItem
             {
@@ -94,9 +106,11 @@ public class OgretmenController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var ogretmen = await _context.Ogretmenler
             .Include(x => x.Bolum)
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (ogretmen is null)
         {
@@ -123,6 +137,8 @@ public class OgretmenController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = "Lutfen formu kontrol ediniz.";
@@ -131,7 +147,7 @@ public class OgretmenController : Controller
         }
 
         var bolum = await _context.Bolumler
-            .FirstOrDefaultAsync(x => x.Id == model.BolumId && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == model.BolumId && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (bolum is null)
         {
@@ -143,8 +159,10 @@ public class OgretmenController : Controller
 
         var sicilNo = model.SicilNo.Trim();
         var email = model.Email.Trim().ToLowerInvariant();
+        var ownerUserId = bolum.KullaniciId;
+        var universiteId = bolum.UniversiteId;
 
-        if (await _context.Ogretmenler.AnyAsync(x => x.KullaniciId == userId.Value && x.SicilNo == sicilNo))
+        if (await _context.Ogretmenler.AnyAsync(x => x.KullaniciId == ownerUserId && x.SicilNo == sicilNo))
         {
             TempData["ErrorMessage"] = "Bu sicil numarasi zaten kayitli.";
             ModelState.AddModelError(nameof(model.SicilNo), "Bu sicil numarasi zaten kayitli.");
@@ -152,7 +170,7 @@ public class OgretmenController : Controller
             return View(model);
         }
 
-        if (await _context.Ogretmenler.AnyAsync(x => x.KullaniciId == userId.Value && x.Email == email))
+        if (await _context.Ogretmenler.AnyAsync(x => x.KullaniciId == ownerUserId && x.Email == email))
         {
             TempData["ErrorMessage"] = "Bu e-posta adresi zaten kayitli.";
             ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresi zaten kayitli.");
@@ -229,8 +247,9 @@ public class OgretmenController : Controller
             PostaKodu = null,
             AcikAdres = model.AcikAdres.Trim(),
             ProfilFotografUrl = uploadResult.FilePath,
+            UniversiteId = universiteId,
             BolumId = bolum.Id,
-            KullaniciId = userId.Value
+            KullaniciId = ownerUserId
         };
 
         _context.Ogretmenler.Add(ogretmen);
@@ -245,6 +264,7 @@ public class OgretmenController : Controller
             Rol = UserRoles.Ogretmen,
             AktifMi = true,
             OlusturmaTarihi = DateTime.Now,
+            UniversiteId = universiteId,
             BagliOgretmenId = ogretmen.Id
         });
 
@@ -264,8 +284,10 @@ public class OgretmenController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var ogretmen = await _context.Ogretmenler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (ogretmen is null)
         {
@@ -313,6 +335,8 @@ public class OgretmenController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = "Lutfen formu kontrol ediniz.";
@@ -321,7 +345,7 @@ public class OgretmenController : Controller
         }
 
         var ogretmen = await _context.Ogretmenler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (ogretmen is null)
         {
@@ -329,7 +353,7 @@ public class OgretmenController : Controller
         }
 
         var bolum = await _context.Bolumler
-            .FirstOrDefaultAsync(x => x.Id == model.BolumId && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == model.BolumId && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (bolum is null)
         {
@@ -341,8 +365,10 @@ public class OgretmenController : Controller
 
         var sicilNo = model.SicilNo.Trim();
         var email = model.Email.Trim().ToLowerInvariant();
+        var ownerUserId = bolum.KullaniciId;
+        var universiteId = bolum.UniversiteId;
 
-        if (await _context.Ogretmenler.AnyAsync(x => x.KullaniciId == userId.Value && x.SicilNo == sicilNo && x.Id != id))
+        if (await _context.Ogretmenler.AnyAsync(x => x.KullaniciId == ownerUserId && x.SicilNo == sicilNo && x.Id != id))
         {
             TempData["ErrorMessage"] = "Bu sicil numarasi zaten kayitli.";
             ModelState.AddModelError(nameof(model.SicilNo), "Bu sicil numarasi zaten kayitli.");
@@ -350,7 +376,7 @@ public class OgretmenController : Controller
             return View(model);
         }
 
-        if (await _context.Ogretmenler.AnyAsync(x => x.KullaniciId == userId.Value && x.Email == email && x.Id != id))
+        if (await _context.Ogretmenler.AnyAsync(x => x.KullaniciId == ownerUserId && x.Email == email && x.Id != id))
         {
             TempData["ErrorMessage"] = "Bu e-posta adresi zaten kayitli.";
             ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresi zaten kayitli.");
@@ -377,6 +403,7 @@ public class OgretmenController : Controller
         ogretmen.SicilNo = sicilNo;
         ogretmen.Brans = model.Brans.Trim();
         ogretmen.BolumId = bolum.Id;
+        ogretmen.KullaniciId = ownerUserId;
         ogretmen.Email = email;
         ogretmen.Telefon = string.IsNullOrWhiteSpace(model.Telefon) ? null : model.Telefon.Trim();
         ogretmen.TcKimlikNo = model.TcKimlikNo.Trim();
@@ -393,6 +420,7 @@ public class OgretmenController : Controller
         ogretmen.PostaKodu = null;
         ogretmen.AcikAdres = model.AcikAdres.Trim();
         ogretmen.ProfilFotografUrl = uploadResult.FilePath;
+        ogretmen.UniversiteId = universiteId;
 
         var bagliKullanici = await _context.Kullanicilar
             .FirstOrDefaultAsync(x => x.BagliOgretmenId == ogretmen.Id);
@@ -428,6 +456,7 @@ public class OgretmenController : Controller
             bagliKullanici.AdSoyad = GetTamAd(ogretmen.Unvan, ogretmen.Ad, ogretmen.Soyad);
             bagliKullanici.UserName = kullaniciAdi;
             bagliKullanici.Email = email;
+            bagliKullanici.UniversiteId = universiteId;
 
             if (!string.IsNullOrWhiteSpace(model.Sifre))
             {
@@ -479,6 +508,7 @@ public class OgretmenController : Controller
                 Rol = UserRoles.Ogretmen,
                 AktifMi = true,
                 OlusturmaTarihi = DateTime.Now,
+                UniversiteId = universiteId,
                 BagliOgretmenId = ogretmen.Id
             });
         }
@@ -499,8 +529,10 @@ public class OgretmenController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var ogretmen = await _context.Ogretmenler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (ogretmen is null)
         {
@@ -531,8 +563,14 @@ public class OgretmenController : Controller
             return model;
         }
 
-        model.BolumListesi = await _context.Bolumler
-            .Where(x => x.KullaniciId == userId.Value)
+        var isProjectAdmin = User.IsProjectAdmin();
+        var bolumQuery = _context.Bolumler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            bolumQuery = bolumQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        model.BolumListesi = await bolumQuery
             .OrderBy(x => x.Ad)
             .Select(x => new SelectListItem
             {

@@ -100,7 +100,7 @@ public class BenimDerslerimController : Controller
         }
 
         var notlar = await _context.Notlar
-            .Where(x => x.OgrenciId == ogrenciId.Value)
+            .Where(x => x.OgrenciId == ogrenciId.Value && x.DersAcilimi.NotlarYayinlandiMi)
             .ToListAsync();
 
         var yoklamaMap = await _context.Devamsizliklar

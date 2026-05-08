@@ -14,6 +14,12 @@ public class Bolum
     public int KullaniciId { get; set; }
     public Kullanici Kullanici { get; set; } = null!;
 
+    public int? UniversiteId { get; set; }
+    public Universite? Universite { get; set; }
+
+    public int? FakulteId { get; set; }
+    public Fakulte? Fakulte { get; set; }
+
     public bool AktifMi { get; set; } = true;
 
     public ICollection<Sube> Subeler { get; set; } = new List<Sube>();

@@ -30,6 +30,11 @@ public class Kullanici
     [Required]
     public bool AktifMi { get; set; } = true;
 
+    public int? UniversiteId { get; set; }
+    public Universite? Universite { get; set; }
+
+    public bool BirincilAdminMi { get; set; }
+
     public int? BagliOgretmenId { get; set; }
     public Ogretmen? BagliOgretmen { get; set; }
 

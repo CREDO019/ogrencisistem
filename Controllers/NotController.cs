@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using OgrenciDersYonetim.Data;
 using OgrenciDersYonetim.Filters;
@@ -11,7 +10,7 @@ using OgrenciDersYonetim.Services;
 
 namespace OgrenciDersYonetim.Controllers;
 
-[Authorize(Roles = UserRoles.Admin + "," + UserRoles.Ogretmen)]
+[Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
 [SessionAuthorize]
 public class NotController : Controller
 {
@@ -24,6 +23,12 @@ public class NotController : Controller
         _notHesaplamaService = notHesaplamaService;
     }
 
+    [HttpGet("/Not")]
+    public IActionResult Root()
+    {
+        return RedirectToAction(nameof(Index));
+    }
+
     public async Task<IActionResult> Index(int? dersAcilimiId)
     {
         var scope = await GetAccessScopeAsync();
@@ -32,33 +37,72 @@ public class NotController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        var query = _context.Notlar
-            .Include(x => x.Ogrenci)
-            .Include(x => x.DersAcilimi)
-            .ThenInclude(x => x.Ders)
-            .Where(x => x.KullaniciId == scope.TenantUserId);
+        var query = _context.DersAcilimlari
+            .Include(x => x.Ders)
+            .Include(x => x.Ogretmen)
+            .Include(x => x.Sube)
+            .ThenInclude(x => x!.Bolum)
+            .AsQueryable();
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
-            query = query.Where(x => scope.AllowedOpenings.Contains(x.DersAcilimiId));
+            query = query.Where(x => scope.AllowedOpenings.Contains(x.Id));
         }
 
         if (dersAcilimiId.HasValue)
         {
-            query = query.Where(x => x.DersAcilimiId == dersAcilimiId.Value);
+            query = query.Where(x => x.Id == dersAcilimiId.Value);
             ViewBag.SelectedDersAcilimiId = dersAcilimiId.Value;
         }
 
-        var notlar = await query
-            .OrderBy(x => x.Ogrenci.Ad)
-            .ThenBy(x => x.Ogrenci.Soyad)
-            .ThenBy(x => x.DersAcilimi.Ders.DersKodu)
+        var acilimlar = await query
+            .OrderBy(x => x.Ders.DersKodu)
+            .ThenBy(x => x.Sube!.Bolum.Ad)
+            .ThenBy(x => x.Sube!.SinifSeviyesi)
             .ToListAsync();
 
-        return View(notlar);
+        var acilimIds = acilimlar.Select(x => x.Id).ToList();
+
+        var ogrenciSayilari = await _context.OgrenciDersler
+            .Where(x => acilimIds.Contains(x.DersAcilimiId))
+            .GroupBy(x => x.DersAcilimiId)
+            .Select(x => new { x.Key, Count = x.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count);
+
+        var notSayilari = await _context.Notlar
+            .Where(x => acilimIds.Contains(x.DersAcilimiId))
+            .GroupBy(x => x.DersAcilimiId)
+            .Select(x => new { x.Key, Count = x.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count);
+
+        var model = acilimlar.Select(x => new NotDersAcilimiOzetViewModel
+        {
+            DersAcilimiId = x.Id,
+            DersKodu = x.Ders.DersKodu,
+            DersAdi = x.Ders.DersAdi,
+            SubeBilgisi = x.Sube != null ? x.Sube.Bolum.Ad + " / " + x.Sube.SinifSeviyesi + "-" + x.Sube.SubeKodu : "-",
+            AkademikBilgi = x.AkademikYil + " / " + x.Donem,
+            OgretmenAdiSoyadi = x.Ogretmen?.TamAd,
+            EctsKredisi = x.Ders.EctsKredisi,
+            OgrenciSayisi = ogrenciSayilari.GetValueOrDefault(x.Id),
+            NotGirilenOgrenciSayisi = notSayilari.GetValueOrDefault(x.Id),
+            BagilDegerlendirmeAktifMi = x.BagilDegerlendirmeAktifMi,
+            NotlarYayinlandiMi = x.NotlarYayinlandiMi,
+            SinifOrtalamasi = x.SinifOrtalamasi,
+            StandartSapma = x.StandartSapma,
+            NotlarYayinlanmaTarihi = x.NotlarYayinlanmaTarihi
+        }).ToList();
+
+        return View(model);
     }
 
-    public async Task<IActionResult> Details(int id)
+    [HttpGet]
+    public async Task<IActionResult> Entry(int dersAcilimiId)
     {
         var scope = await GetAccessScopeAsync();
         if (scope is null)
@@ -66,55 +110,18 @@ public class NotController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        var query = _context.Notlar
-            .Include(x => x.Ogrenci)
-            .Include(x => x.DersAcilimi)
-            .ThenInclude(x => x.Ders)
-            .Where(x => x.Id == id && x.KullaniciId == scope.TenantUserId);
-
-        if (scope.IsTeacher)
-        {
-            query = query.Where(x => scope.AllowedOpenings.Contains(x.DersAcilimiId));
-        }
-
-        var not = await query.FirstOrDefaultAsync();
-        if (not is null)
+        var model = await BuildEntryModelAsync(dersAcilimiId, scope);
+        if (model is null)
         {
             return NotFound();
         }
 
-        return View(not);
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> Create(int? dersAcilimiId)
-    {
-        var scope = await GetAccessScopeAsync();
-        if (scope is null)
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
-        // Admin not ekleyemez
-        if (!scope.IsTeacher)
-        {
-            TempData["ErrorMessage"] = "Yetki hatası: Notlar yalnızca öğretmenler tarafından girilebilir.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        var model = new NotFormViewModel();
-        if (dersAcilimiId.HasValue)
-        {
-            model.DersAcilimiId = dersAcilimiId.Value;
-        }
-
-        model = await FillListsAsync(model, scope);
         return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(NotFormViewModel model)
+    public async Task<IActionResult> SaveDraft(NotTopluGirisViewModel model)
     {
         var scope = await GetAccessScopeAsync();
         if (scope is null)
@@ -122,107 +129,120 @@ public class NotController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        // Admin not ekleyemez
         if (!scope.IsTeacher)
         {
-            TempData["ErrorMessage"] = "Yetki hatası: Notlar yalnızca öğretmenler tarafından girilebilir.";
-            return RedirectToAction(nameof(Index));
+            TempData["ErrorMessage"] = "Not taslağı yalnızca öğretmen tarafından kaydedilebilir.";
+            return RedirectToAction(nameof(Entry), new { dersAcilimiId = model.DersAcilimiId });
         }
 
-        if (!ModelState.IsValid)
-        {
-            TempData["ErrorMessage"] = "Lutfen formu kontrol ediniz.";
-            model = await FillListsAsync(model, scope);
-            return View(model);
-        }
-
-        if (!await IsValidSelectionAsync(model.OgrenciId, model.DersAcilimiId, scope))
-        {
-            TempData["ErrorMessage"] = "Gecersiz ogrenci veya ders acilimi secimi.";
-            ModelState.AddModelError(string.Empty, "Gecersiz ogrenci veya ders acilimi secimi.");
-            model = await FillListsAsync(model, scope);
-            return View(model);
-        }
-
-        if (await _context.Notlar.AnyAsync(x =>
-                x.KullaniciId == scope.TenantUserId &&
-                x.OgrenciId == model.OgrenciId &&
-                x.DersAcilimiId == model.DersAcilimiId))
-        {
-            TempData["ErrorMessage"] = "Bu ogrenci ve ders acilimi icin not zaten kayitli.";
-            ModelState.AddModelError(string.Empty, "Bu ogrenci ve ders acilimi icin not zaten kayitli.");
-            model = await FillListsAsync(model, scope);
-            return View(model);
-        }
-
-        var ortalama = _notHesaplamaService.OrtalamaHesapla(model.Vize, model.Final);
-
-        _context.Notlar.Add(new Not
-        {
-            OgrenciId = model.OgrenciId,
-            DersAcilimiId = model.DersAcilimiId,
-            KullaniciId = scope.TenantUserId,
-            Vize = model.Vize,
-            Final = model.Final,
-            Ortalama = ortalama,
-            HarfNotu = _notHesaplamaService.HarfNotuHesapla(ortalama),
-            GectiMi = _notHesaplamaService.GectiMiHesapla(ortalama),
-            Aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim(),
-            OlusturmaTarihi = DateTime.Now
-        });
-
-        await _context.SaveChangesAsync();
-
-        TempData["SuccessMessage"] = "Not kaydi eklendi.";
-        return RedirectToAction(nameof(Index), new { dersAcilimiId = model.DersAcilimiId });
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> Edit(int id)
-    {
-        var scope = await GetAccessScopeAsync();
-        if (scope is null)
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
-        // Admin not düzenleyemez
-        if (!scope.IsTeacher)
-        {
-            TempData["ErrorMessage"] = "Yetki hatası: Notlar yalnızca öğretmenler tarafından düzenlenebilir.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        var query = _context.Notlar
-            .Where(x => x.Id == id && x.KullaniciId == scope.TenantUserId);
-
-        if (scope.IsTeacher)
-        {
-            query = query.Where(x => scope.AllowedOpenings.Contains(x.DersAcilimiId));
-        }
-
-        var not = await query.FirstOrDefaultAsync();
-        if (not is null)
+        var dersAcilimi = await LoadDersAcilimiAsync(model.DersAcilimiId, scope);
+        if (dersAcilimi is null)
         {
             return NotFound();
         }
 
-        var model = new NotFormViewModel
-        {
-            OgrenciId = not.OgrenciId,
-            DersAcilimiId = not.DersAcilimiId,
-            Vize = not.Vize,
-            Final = not.Final,
-            Aciklama = not.Aciklama
-        };
+        PopulateEntryMeta(model, dersAcilimi, saltOkunur: false);
 
-        model = await FillListsAsync(model, scope);
-        return View(model);
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = "Lütfen girilen notları kontrol ediniz.";
+            return View("Entry", model);
+        }
+
+        var ogrenciIdleri = await _context.OgrenciDersler
+            .Where(x => x.DersAcilimiId == model.DersAcilimiId)
+            .Select(x => x.OgrenciId)
+            .ToListAsync();
+
+        var hataVar = false;
+
+        foreach (var satir in model.OgrenciNotlari.Where(x => ogrenciIdleri.Contains(x.OgrenciId)))
+        {
+            if (satir.Vize is null && satir.Final is null)
+            {
+                continue;
+            }
+
+            if (satir.Vize is null || satir.Final is null)
+            {
+                ModelState.AddModelError(string.Empty, satir.OgrenciAdiSoyadi + " için vize ve final birlikte girilmelidir.");
+                hataVar = true;
+                continue;
+            }
+
+            if (satir.Vize < 0 || satir.Vize > 100 || satir.Final < 0 || satir.Final > 100)
+            {
+                ModelState.AddModelError(string.Empty, satir.OgrenciAdiSoyadi + " için notlar 0 ile 100 arasında olmalıdır.");
+                hataVar = true;
+            }
+        }
+
+        if (hataVar)
+        {
+            TempData["ErrorMessage"] = "Lütfen girilen notları kontrol ediniz.";
+            return View("Entry", model);
+        }
+
+        var mevcutNotlar = dersAcilimi.Notlar.ToDictionary(x => x.OgrenciId);
+        var simdi = DateTime.Now;
+
+        foreach (var satir in model.OgrenciNotlari.Where(x => ogrenciIdleri.Contains(x.OgrenciId)))
+        {
+            var vizeBos = satir.Vize is null;
+            var finalBos = satir.Final is null;
+            mevcutNotlar.TryGetValue(satir.OgrenciId, out var mevcutNot);
+
+            if (vizeBos && finalBos)
+            {
+                if (mevcutNot is not null)
+                {
+                    dersAcilimi.Notlar.Remove(mevcutNot);
+                    _context.Notlar.Remove(mevcutNot);
+                }
+
+                continue;
+            }
+
+            if (mevcutNot is null)
+            {
+                mevcutNot = new Not
+                {
+                    OgrenciId = satir.OgrenciId,
+                    DersAcilimiId = dersAcilimi.Id,
+                    KullaniciId = scope.TenantUserId,
+                    UniversiteId = dersAcilimi.UniversiteId,
+                    OlusturmaTarihi = simdi
+                };
+
+                dersAcilimi.Notlar.Add(mevcutNot);
+                mevcutNotlar[satir.OgrenciId] = mevcutNot;
+            }
+            else
+            {
+                mevcutNot.GuncellenmeTarihi = simdi;
+            }
+
+            mevcutNot.Vize = satir.Vize ?? 0;
+            mevcutNot.Final = satir.Final ?? 0;
+            mevcutNot.Aciklama = string.IsNullOrWhiteSpace(satir.Aciklama) ? null : satir.Aciklama.Trim();
+            mevcutNot.UniversiteId = dersAcilimi.UniversiteId;
+        }
+
+        var guncelNotlar = dersAcilimi.Notlar.ToList();
+        _notHesaplamaService.DersAcilimiNotlariniHesapla(dersAcilimi, guncelNotlar);
+
+        dersAcilimi.NotlarYayinlandiMi = false;
+        dersAcilimi.NotlarYayinlanmaTarihi = null;
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Not taslağı kaydedildi. Öğrenciler bu notları henüz göremez.";
+        return RedirectToAction(nameof(Entry), new { dersAcilimiId = dersAcilimi.Id });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, NotFormViewModel model)
+    public async Task<IActionResult> Publish(int dersAcilimiId)
     {
         var scope = await GetAccessScopeAsync();
         if (scope is null)
@@ -230,75 +250,46 @@ public class NotController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        // Admin not düzenleyemez
         if (!scope.IsTeacher)
         {
-            TempData["ErrorMessage"] = "Yetki hatası: Notlar yalnızca öğretmenler tarafından düzenlenebilir.";
+            TempData["ErrorMessage"] = "Notları yalnızca öğretmen yayınlayabilir.";
             return RedirectToAction(nameof(Index));
         }
 
-        if (!ModelState.IsValid)
-        {
-            TempData["ErrorMessage"] = "Lutfen formu kontrol ediniz.";
-            model = await FillListsAsync(model, scope);
-            return View(model);
-        }
-
-        var query = _context.Notlar
-            .Where(x => x.Id == id && x.KullaniciId == scope.TenantUserId);
-
-        if (scope.IsTeacher)
-        {
-            query = query.Where(x => scope.AllowedOpenings.Contains(x.DersAcilimiId));
-        }
-
-        var not = await query.FirstOrDefaultAsync();
-        if (not is null)
+        var dersAcilimi = await LoadDersAcilimiAsync(dersAcilimiId, scope);
+        if (dersAcilimi is null)
         {
             return NotFound();
         }
 
-        if (!await IsValidSelectionAsync(model.OgrenciId, model.DersAcilimiId, scope))
+        var ogrenciSayisi = await _context.OgrenciDersler
+            .CountAsync(x => x.DersAcilimiId == dersAcilimi.Id);
+
+        if (ogrenciSayisi == 0)
         {
-            TempData["ErrorMessage"] = "Gecersiz ogrenci veya ders acilimi secimi.";
-            ModelState.AddModelError(string.Empty, "Gecersiz ogrenci veya ders acilimi secimi.");
-            model = await FillListsAsync(model, scope);
-            return View(model);
+            TempData["ErrorMessage"] = "Bu ders açılımında kayıtlı öğrenci yok.";
+            return RedirectToAction(nameof(Entry), new { dersAcilimiId });
         }
 
-        if (await _context.Notlar.AnyAsync(x =>
-                x.KullaniciId == scope.TenantUserId &&
-                x.OgrenciId == model.OgrenciId &&
-                x.DersAcilimiId == model.DersAcilimiId &&
-                x.Id != id))
+        if (dersAcilimi.Notlar.Count != ogrenciSayisi)
         {
-            TempData["ErrorMessage"] = "Bu ogrenci ve ders acilimi icin not zaten kayitli.";
-            ModelState.AddModelError(string.Empty, "Bu ogrenci ve ders acilimi icin not zaten kayitli.");
-            model = await FillListsAsync(model, scope);
-            return View(model);
+            TempData["ErrorMessage"] = "Tüm öğrencilere not girilmeden yayınlama yapılamaz.";
+            return RedirectToAction(nameof(Entry), new { dersAcilimiId });
         }
 
-        var ortalama = _notHesaplamaService.OrtalamaHesapla(model.Vize, model.Final);
-
-        not.OgrenciId = model.OgrenciId;
-        not.DersAcilimiId = model.DersAcilimiId;
-        not.Vize = model.Vize;
-        not.Final = model.Final;
-        not.Ortalama = ortalama;
-        not.HarfNotu = _notHesaplamaService.HarfNotuHesapla(ortalama);
-        not.GectiMi = _notHesaplamaService.GectiMiHesapla(ortalama);
-        not.Aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim();
-        not.GuncellenmeTarihi = DateTime.Now;
+        _notHesaplamaService.DersAcilimiNotlariniHesapla(dersAcilimi, dersAcilimi.Notlar.ToList());
+        dersAcilimi.NotlarYayinlandiMi = true;
+        dersAcilimi.NotlarYayinlanmaTarihi = DateTime.Now;
 
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = "Not kaydi guncellendi.";
-        return RedirectToAction(nameof(Index), new { dersAcilimiId = model.DersAcilimiId });
+        TempData["SuccessMessage"] = "Notlar yayınlandı. Öğrenciler artık görebilir.";
+        return RedirectToAction(nameof(Entry), new { dersAcilimiId });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Unpublish(int dersAcilimiId)
     {
         var scope = await GetAccessScopeAsync();
         if (scope is null)
@@ -306,33 +297,24 @@ public class NotController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        // Admin not silemez
         if (!scope.IsTeacher)
         {
-            TempData["ErrorMessage"] = "Yetki hatası: Notlar yalnızca öğretmenler tarafından silinebilir.";
+            TempData["ErrorMessage"] = "Notları yalnızca öğretmen yayından kaldırabilir.";
             return RedirectToAction(nameof(Index));
         }
 
-        var query = _context.Notlar
-            .Where(x => x.Id == id && x.KullaniciId == scope.TenantUserId);
-
-        if (scope.IsTeacher)
-        {
-            query = query.Where(x => scope.AllowedOpenings.Contains(x.DersAcilimiId));
-        }
-
-        var not = await query.FirstOrDefaultAsync();
-        if (not is null)
+        var dersAcilimi = await LoadDersAcilimiAsync(dersAcilimiId, scope);
+        if (dersAcilimi is null)
         {
             return NotFound();
         }
 
-        var dersAcilimiId = not.DersAcilimiId;
-        _context.Notlar.Remove(not);
+        dersAcilimi.NotlarYayinlandiMi = false;
+        dersAcilimi.NotlarYayinlanmaTarihi = null;
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = "Not kaydi silindi.";
-        return RedirectToAction(nameof(Index), new { dersAcilimiId });
+        TempData["SuccessMessage"] = "Notlar yayından kaldırıldı.";
+        return RedirectToAction(nameof(Entry), new { dersAcilimiId });
     }
 
     private async Task<AccessScope?> GetAccessScopeAsync()
@@ -343,11 +325,12 @@ public class NotController : Controller
             return null;
         }
 
-        if (User.IsInRole(UserRoles.Admin))
+        if (User.IsInRole(UserRoles.Admin) || User.IsInRole(UserRoles.ProjeAdmin))
         {
             return new AccessScope
             {
-                TenantUserId = userId.Value
+                TenantUserId = userId.Value,
+                IsProjectAdmin = User.IsInRole(UserRoles.ProjeAdmin)
             };
         }
 
@@ -377,93 +360,107 @@ public class NotController : Controller
         };
     }
 
-    private async Task<bool> IsValidSelectionAsync(int ogrenciId, int dersAcilimiId, AccessScope scope)
+    private async Task<DersAcilimi?> LoadDersAcilimiAsync(int dersAcilimiId, AccessScope scope)
     {
-        if (scope.IsTeacher && !scope.AllowedOpenings.Contains(dersAcilimiId))
-        {
-            return false;
-        }
-
-        var acilim = await _context.DersAcilimlari
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == dersAcilimiId && x.KullaniciId == scope.TenantUserId);
-
-        if (acilim is null)
-        {
-            return false;
-        }
-
-        return await _context.OgrenciDersler.AnyAsync(x => x.OgrenciId == ogrenciId && x.DersAcilimiId == dersAcilimiId);
-    }
-
-    private async Task<NotFormViewModel> FillListsAsync(NotFormViewModel model, AccessScope scope)
-    {
-        var acilimQuery = _context.DersAcilimlari
+        var query = _context.DersAcilimlari
             .Include(x => x.Ders)
+            .Include(x => x.Ogretmen)
             .Include(x => x.Sube)
             .ThenInclude(x => x!.Bolum)
-            .Where(x => x.KullaniciId == scope.TenantUserId);
+            .Include(x => x.Notlar)
+            .Where(x => x.Id == dersAcilimiId);
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
-            acilimQuery = acilimQuery.Where(x => scope.AllowedOpenings.Contains(x.Id));
+            query = query.Where(x => scope.AllowedOpenings.Contains(x.Id));
         }
 
-        model.DersAcilimiListesi = await acilimQuery
-            .OrderBy(x => x.Ders.DersKodu)
-            .Select(x => new SelectListItem
-            {
-                Value = x.Id.ToString(),
-                Text = x.Ders.DersKodu + " - " + x.Ders.DersAdi + " / " +
-                       (x.Sube != null ? x.Sube.Bolum.Ad + " " + x.Sube.SinifSeviyesi + "-" + x.Sube.SubeKodu : "-")
-            })
-            .ToListAsync();
+        return await query.FirstOrDefaultAsync();
+    }
 
-        if (scope.IsTeacher)
+    private async Task<NotTopluGirisViewModel?> BuildEntryModelAsync(int dersAcilimiId, AccessScope scope)
+    {
+        var dersAcilimi = await LoadDersAcilimiAsync(dersAcilimiId, scope);
+        if (dersAcilimi is null)
         {
-            var ogrenciler = await _context.OgrenciDersler
-                .Include(x => x.Ogrenci)
-                .Include(x => x.DersAcilimi)
-                .ThenInclude(x => x.Ders)
-                .Where(x => scope.AllowedOpenings.Contains(x.DersAcilimiId))
-                .OrderBy(x => x.Ogrenci.Ad)
-                .ThenBy(x => x.Ogrenci.Soyad)
-                .Select(x => new
-                {
-                    x.OgrenciId,
-                    Text = x.Ogrenci.Ad + " " + x.Ogrenci.Soyad + " - " + x.Ogrenci.Numara + " (" + x.DersAcilimi.Ders.DersKodu + ")"
-                })
-                .ToListAsync();
-
-            model.OgrenciListesi = ogrenciler
-                .GroupBy(x => x.OgrenciId)
-                .Select(x => new SelectListItem
-                {
-                    Value = x.Key.ToString(),
-                    Text = x.First().Text
-                })
-                .ToList();
-
-            return model;
+            return null;
         }
 
-        model.OgrenciListesi = await _context.Ogrenciler
-            .Where(x => x.KullaniciId == scope.TenantUserId)
-            .OrderBy(x => x.Ad)
-            .ThenBy(x => x.Soyad)
-            .Select(x => new SelectListItem
+        _notHesaplamaService.DersAcilimiNotlariniHesapla(dersAcilimi, dersAcilimi.Notlar.ToList());
+
+        var ogrenciler = await _context.OgrenciDersler
+            .Where(x => x.DersAcilimiId == dersAcilimi.Id)
+            .Include(x => x.Ogrenci)
+            .OrderBy(x => x.Ogrenci.Ad)
+            .ThenBy(x => x.Ogrenci.Soyad)
+            .Select(x => new
             {
-                Value = x.Id.ToString(),
-                Text = x.Ad + " " + x.Soyad + " - " + x.Numara
+                x.OgrenciId,
+                x.Ogrenci.Ad,
+                x.Ogrenci.Soyad,
+                x.Ogrenci.Numara
             })
             .ToListAsync();
+
+        var notMap = dersAcilimi.Notlar.ToDictionary(x => x.OgrenciId);
+
+        var model = new NotTopluGirisViewModel
+        {
+            SaltOkunur = !scope.IsTeacher
+        };
+
+        PopulateEntryMeta(model, dersAcilimi, model.SaltOkunur);
+        model.OgrenciNotlari = ogrenciler.Select(x =>
+        {
+            notMap.TryGetValue(x.OgrenciId, out var not);
+            return new NotSatirViewModel
+            {
+                OgrenciId = x.OgrenciId,
+                OgrenciAdiSoyadi = x.Ad + " " + x.Soyad,
+                Numara = x.Numara,
+                Vize = not?.Vize,
+                Final = not?.Final,
+                Aciklama = not?.Aciklama,
+                HamBasariNotu = not?.HamBasariNotu,
+                TNotu = not?.TNotu,
+                HarfNotu = not?.HarfNotu,
+                GectiMi = not?.GectiMi
+            };
+        }).ToList();
 
         return model;
+    }
+
+    private static void PopulateEntryMeta(NotTopluGirisViewModel model, DersAcilimi dersAcilimi, bool saltOkunur)
+    {
+        model.DersAcilimiId = dersAcilimi.Id;
+        model.DersBilgisi = dersAcilimi.Ders.DersKodu + " - " + dersAcilimi.Ders.DersAdi;
+        model.SubeBilgisi = dersAcilimi.Sube != null
+            ? dersAcilimi.Sube.Bolum.Ad + " / " + dersAcilimi.Sube.SinifSeviyesi + "-" + dersAcilimi.Sube.SubeKodu
+            : "-";
+        model.OgretmenAdiSoyadi = dersAcilimi.Ogretmen?.TamAd;
+        model.AkademikYil = dersAcilimi.AkademikYil;
+        model.Donem = dersAcilimi.Donem;
+        model.EctsKredisi = dersAcilimi.Ders.EctsKredisi;
+        model.VizeAgirlikYuzdesi = dersAcilimi.VizeAgirlikYuzdesi;
+        model.FinalAgirlikYuzdesi = dersAcilimi.FinalAgirlikYuzdesi;
+        model.BagilDegerlendirmeAktifMi = dersAcilimi.BagilDegerlendirmeAktifMi;
+        model.NotlarYayinlandiMi = dersAcilimi.NotlarYayinlandiMi;
+        model.NotlarYayinlanmaTarihi = dersAcilimi.NotlarYayinlanmaTarihi;
+        model.SinifOrtalamasi = dersAcilimi.SinifOrtalamasi;
+        model.StandartSapma = dersAcilimi.StandartSapma;
+        model.SaltOkunur = saltOkunur;
     }
 
     private sealed class AccessScope
     {
         public int TenantUserId { get; set; }
+        public bool IsProjectAdmin { get; set; }
         public bool IsTeacher { get; set; }
         public List<int> AllowedOpenings { get; set; } = new();
     }

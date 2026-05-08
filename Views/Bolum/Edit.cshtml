@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Bölüm Düzenle";
+    var showOwnerSelect = Model.KullaniciListesi.Count > 0;
 }
 
 <div class="row justify-content-center">
@@ -13,6 +14,23 @@
 
                 <form asp-action="Edit" method="post">
                     @Html.AntiForgeryToken()
+                    @if (showOwnerSelect)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="HedefKullaniciId" class="form-label"></label>
+                            <select asp-for="HedefKullaniciId" asp-items="Model.KullaniciListesi" class="form-select" disabled></select>
+                            <div class="form-text">Kayit sahibi bu ekranda degistirilmez.</div>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="FakulteId" class="form-label"></label>
+                        <select asp-for="FakulteId" asp-items="Model.FakulteListesi" class="form-select">
+                            <option value="">Fakulte seciniz</option>
+                        </select>
+                        <span asp-validation-for="FakulteId" class="text-danger"></span>
+                    </div>
+
                     <div class="mb-3">
                         <label asp-for="Ad" class="form-label"></label>
                         <input asp-for="Ad" class="form-control" />

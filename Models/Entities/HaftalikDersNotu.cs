@@ -11,6 +11,9 @@ public class HaftalikDersNotu
     public int KullaniciId { get; set; }
     public Kullanici Kullanici { get; set; } = null!;
 
+    public int? UniversiteId { get; set; }
+    public Universite? Universite { get; set; }
+
     public int DersAcilimiId { get; set; }
     public DersAcilimi DersAcilimi { get; set; } = null!;
 

@@ -1,0 +1,125 @@
+@model UniversiteIndexViewModel
+
+@{
+    ViewData["Title"] = "Universiteler";
+}
+
+<div class="mb-4">
+    <div class="admin-hero shadow-sm">
+        <div class="admin-hero-body">
+            <span class="admin-hero-kicker">
+                <i class="bi bi-bank2 me-1"></i>Kurumsal Yapi
+            </span>
+            <h1 class="admin-hero-title">Universiteler</h1>
+            <p class="admin-hero-subtitle">
+                Universite, ana admin ve temel kurumsal bilgileri merkezi olarak yonetin.
+            </p>
+        </div>
+        <a asp-action="Create" class="btn btn-light kurum-admin-create-btn">Yeni Universite</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="dash-stat-card dash-stat--blue h-100">
+            <div class="dash-stat-icon"><i class="bi bi-bank"></i></div>
+            <div class="dash-stat-value">@Model.ToplamUniversite</div>
+            <div class="dash-stat-label">Toplam Universite</div>
+            <div class="dash-stat-meta">Tanimli kurum sayisi</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dash-stat-card dash-stat--teal h-100">
+            <div class="dash-stat-icon"><i class="bi bi-check2-circle"></i></div>
+            <div class="dash-stat-value">@Model.AktifUniversite</div>
+            <div class="dash-stat-label">Aktif Universite</div>
+            <div class="dash-stat-meta">Sistemde aktif kullanilan kurumlar</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dash-stat-card dash-stat--violet h-100">
+            <div class="dash-stat-icon"><i class="bi bi-buildings"></i></div>
+            <div class="dash-stat-value">@Model.ToplamFakulte</div>
+            <div class="dash-stat-label">Toplam Fakulte</div>
+            <div class="dash-stat-meta">Tanimli fakulte sayisi</div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-9">
+                <label class="form-label">Arama</label>
+                <input type="text" name="arama" value="@Model.Arama" class="form-control" placeholder="Universite adi, kisa ad veya il ara" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Universiteler.Count == 0)
+{
+    <div class="alert alert-info">Kayitli universite bulunamadi.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model.Universiteler)
+        {
+            <div class="col-12">
+                <div class="card shadow-sm border-0 kurum-admin-card">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-xl-row justify-content-between gap-3">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                                    <h2 class="h5 mb-0">@item.Ad</h2>
+                                    @if (!string.IsNullOrWhiteSpace(item.KisaAd))
+                                    {
+                                        <span class="badge text-bg-light">@item.KisaAd</span>
+                                    }
+                                    <span class="badge @(item.AktifMi ? "text-bg-success" : "text-bg-secondary")">
+                                        @(item.AktifMi ? "Aktif" : "Pasif")
+                                    </span>
+                                </div>
+                                <div class="text-muted small mb-1">Ana Admin: @(item.AnaAdminAdSoyad ?? "-")</div>
+                                <div class="text-muted small mb-1">Kullanici: @(item.AnaAdminUserName ?? "-")</div>
+                                <div class="text-muted small mb-1">Il: @(item.AdresIl ?? "-")</div>
+                                @if (!string.IsNullOrWhiteSpace(item.WebAdresi))
+                                {
+                                    <div class="small"><a href="@item.WebAdresi" target="_blank" rel="noopener noreferrer">@item.WebAdresi</a></div>
+                                }
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 align-content-start">
+                                <span class="kurum-admin-chip"><strong>@item.FakulteSayisi</strong> Fakulte</span>
+                                <span class="kurum-admin-chip"><strong>@item.BolumSayisi</strong> Bolum</span>
+                                <span class="kurum-admin-chip"><strong>@item.OgrenciSayisi</strong> Ogrenci</span>
+                                <span class="kurum-admin-chip"><strong>@item.OgretmenSayisi</strong> Ogretmen</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-3">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Duzenle</a>
+                            <a asp-controller="Fakulte" asp-action="Index" asp-route-universiteId="@item.Id" class="btn btn-sm btn-outline-primary">Fakulteler</a>
+                            <a asp-controller="KurumAdmin" asp-action="Index" asp-route-arama="@item.AnaAdminUserName" class="btn btn-sm btn-outline-secondary">Admin Hesabi</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

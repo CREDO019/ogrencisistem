@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Dersler";
+    var isProjectAdmin = ViewBag.IsProjectAdmin is true;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -27,6 +28,11 @@ else
                     <th>Ders Kodu</th>
                     <th>Ders Adı</th>
                     <th>Kredi</th>
+                    <th>ECTS</th>
+                    @if (isProjectAdmin)
+                    {
+                        <th>Kayit Sahibi</th>
+                    }
                     <th style="width: 220px;">İşlemler</th>
                 </tr>
             </thead>
@@ -37,6 +43,11 @@ else
                     <td>@item.DersKodu</td>
                     <td>@item.DersAdi</td>
                     <td>@item.Kredi</td>
+                    <td>@item.EctsKredisi.ToString("0.##")</td>
+                    @if (isProjectAdmin)
+                    {
+                        <td>@item.Kullanici.AdSoyad</td>
+                    }
                     <td>
                         <div class="d-flex gap-2">
                             <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Detay</a>

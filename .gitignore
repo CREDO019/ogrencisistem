@@ -7,7 +7,10 @@ obj/
 
 # Local environment overrides
 appsettings.Local.json
+appsettings.Development.json
 appsettings.Development.local.json
+.env.production
+.env.production.local
 
 # User-uploaded/generated content
 wwwroot/images/ogrenciler/*
@@ -22,3 +25,11 @@ wwwroot/docs/haftalik-ders-notlari/*
 *.zip
 OgrenciDersYonetim.demo-seed.sql
 OgrenciDersYonetim.full-demo*
+
+# Runtime deployment data
+storage/
+deploy/caddy_data/
+deploy/caddy_config/
+publish-ready/
+tools/DbResetSeed/
+ogrenci_mobil/

@@ -72,6 +72,9 @@ public class Ogretmen
     [StringLength(500)]
     public string? ProfilFotografUrl { get; set; }
 
+    public int? UniversiteId { get; set; }
+    public Universite? Universite { get; set; }
+
     public int? BolumId { get; set; }
     public Bolum? Bolum { get; set; }
 

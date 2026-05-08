@@ -10,7 +10,7 @@ using OgrenciDersYonetim.Models.ViewModels;
 
 namespace OgrenciDersYonetim.Controllers;
 
-[Authorize(Roles = UserRoles.Admin)]
+[Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin)]
 [SessionAuthorize]
 public class SubeController : Controller
 {
@@ -29,9 +29,17 @@ public class SubeController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        var subeler = await _context.Subeler
+        var isProjectAdmin = User.IsProjectAdmin();
+        var query = _context.Subeler
             .Include(x => x.Bolum)
-            .Where(x => x.KullaniciId == userId.Value)
+            .AsQueryable();
+
+        if (!isProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        var subeler = await query
             .OrderBy(x => x.Bolum.Ad)
             .ThenBy(x => x.SinifSeviyesi)
             .ThenBy(x => x.SubeKodu)
@@ -57,26 +65,29 @@ public class SubeController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         if (!ModelState.IsValid)
         {
             model = await FillListsAsync(model);
             return View(model);
         }
 
-        var bolumVarMi = await _context.Bolumler
-            .AnyAsync(x => x.Id == model.BolumId && x.KullaniciId == userId.Value);
+        var bolum = await _context.Bolumler
+            .FirstOrDefaultAsync(x => x.Id == model.BolumId && (isProjectAdmin || x.KullaniciId == userId.Value));
 
-        if (!bolumVarMi)
+        if (bolum is null)
         {
             ModelState.AddModelError(nameof(model.BolumId), "Gecerli bir bolum seciniz.");
             model = await FillListsAsync(model);
             return View(model);
         }
 
+        var ownerUserId = bolum.KullaniciId;
         var subeKodu = model.SubeKodu.Trim().ToUpperInvariant();
 
         if (await _context.Subeler.AnyAsync(x =>
-                x.KullaniciId == userId.Value &&
+                x.KullaniciId == ownerUserId &&
                 x.BolumId == model.BolumId &&
                 x.SinifSeviyesi == model.SinifSeviyesi &&
                 x.SubeKodu == subeKodu))
@@ -88,7 +99,8 @@ public class SubeController : Controller
 
         _context.Subeler.Add(new Sube
         {
-            KullaniciId = userId.Value,
+            KullaniciId = ownerUserId,
+            UniversiteId = bolum.UniversiteId,
             BolumId = model.BolumId,
             SinifSeviyesi = model.SinifSeviyesi,
             SubeKodu = subeKodu,
@@ -109,8 +121,9 @@ public class SubeController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
         var sube = await _context.Subeler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (sube is null)
         {
@@ -144,16 +157,18 @@ public class SubeController : Controller
             return View(model);
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
         var sube = await _context.Subeler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (sube is null)
         {
             return NotFound();
         }
 
+        var ownerUserId = sube.KullaniciId;
         var bolumVarMi = await _context.Bolumler
-            .AnyAsync(x => x.Id == model.BolumId && x.KullaniciId == userId.Value);
+            .AnyAsync(x => x.Id == model.BolumId && x.KullaniciId == ownerUserId);
 
         if (!bolumVarMi)
         {
@@ -165,7 +180,7 @@ public class SubeController : Controller
         var subeKodu = model.SubeKodu.Trim().ToUpperInvariant();
 
         if (await _context.Subeler.AnyAsync(x =>
-                x.KullaniciId == userId.Value &&
+                x.KullaniciId == ownerUserId &&
                 x.BolumId == model.BolumId &&
                 x.SinifSeviyesi == model.SinifSeviyesi &&
                 x.SubeKodu == subeKodu &&
@@ -177,6 +192,10 @@ public class SubeController : Controller
         }
 
         sube.BolumId = model.BolumId;
+        sube.UniversiteId = await _context.Bolumler
+            .Where(x => x.Id == model.BolumId)
+            .Select(x => x.UniversiteId)
+            .FirstOrDefaultAsync();
         sube.SinifSeviyesi = model.SinifSeviyesi;
         sube.SubeKodu = subeKodu;
 
@@ -195,8 +214,9 @@ public class SubeController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
         var sube = await _context.Subeler
-            .FirstOrDefaultAsync(x => x.Id == id && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == id && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         if (sube is null)
         {
@@ -227,8 +247,14 @@ public class SubeController : Controller
             return model;
         }
 
-        model.BolumListesi = await _context.Bolumler
-            .Where(x => x.KullaniciId == userId.Value)
+        var isProjectAdmin = User.IsProjectAdmin();
+        var bolumQuery = _context.Bolumler.AsQueryable();
+        if (!isProjectAdmin)
+        {
+            bolumQuery = bolumQuery.Where(x => x.KullaniciId == userId.Value);
+        }
+
+        model.BolumListesi = await bolumQuery
             .OrderBy(x => x.Ad)
             .Select(x => new SelectListItem
             {

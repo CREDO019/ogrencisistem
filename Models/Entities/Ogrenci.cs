@@ -64,6 +64,9 @@ public class Ogrenci
     [StringLength(500)]
     public string? AcikAdres { get; set; }
 
+    public int? UniversiteId { get; set; }
+    public Universite? Universite { get; set; }
+
     public int KullaniciId { get; set; }
     public Kullanici Kullanici { get; set; } = null!;
 

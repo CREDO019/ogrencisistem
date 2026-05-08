@@ -11,6 +11,9 @@ public class Sube
     public int KullaniciId { get; set; }
     public Kullanici Kullanici { get; set; } = null!;
 
+    public int? UniversiteId { get; set; }
+    public Universite? Universite { get; set; }
+
     public int BolumId { get; set; }
     public Bolum Bolum { get; set; } = null!;
 

@@ -10,6 +10,12 @@ public class DashboardViewModel
     [Display(Name = "Toplam Ogrenci")]
     public int ToplamOgrenci { get; set; }
 
+    [Display(Name = "Toplam Universite")]
+    public int ToplamUniversite { get; set; }
+
+    [Display(Name = "Toplam Fakulte")]
+    public int ToplamFakulte { get; set; }
+
     [Display(Name = "Toplam Ogretmen")]
     public int ToplamOgretmen { get; set; }
 

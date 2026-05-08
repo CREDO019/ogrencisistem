@@ -119,7 +119,7 @@ public class ProfilController : Controller
                 model.AcikAdres = ogrenci.AcikAdres;
                 model.AldigiDersSayisi = await _context.OgrenciDersler.CountAsync(x => x.OgrenciId == ogrenci.Id);
                 model.GenelOrtalama = await _context.Notlar
-                    .Where(x => x.OgrenciId == ogrenci.Id)
+                    .Where(x => x.OgrenciId == ogrenci.Id && x.DersAcilimi.NotlarYayinlandiMi)
                     .Select(x => (double?)x.Ortalama)
                     .AverageAsync() ?? 0;
                 model.ToplamYoklama = await _context.Devamsizliklar.CountAsync(x => x.OgrenciId == ogrenci.Id);

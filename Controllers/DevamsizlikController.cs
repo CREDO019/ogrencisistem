@@ -10,7 +10,7 @@ using OgrenciDersYonetim.Models.ViewModels;
 
 namespace OgrenciDersYonetim.Controllers;
 
-[Authorize(Roles = UserRoles.Admin + "," + UserRoles.Ogretmen)]
+[Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
 [SessionAuthorize]
 public class DevamsizlikController : Controller
 {
@@ -33,7 +33,12 @@ public class DevamsizlikController : Controller
             .Include(x => x.Ogrenci)
             .Include(x => x.DersAcilimi)
             .ThenInclude(x => x.Ders)
-            .Where(x => x.KullaniciId == scope.TenantUserId);
+            .AsQueryable();
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
@@ -103,6 +108,20 @@ public class DevamsizlikController : Controller
             return View(model);
         }
 
+        var effectiveTenantUserId = await ResolveTenantUserIdAsync(model.DersAcilimiId, scope);
+        if (!effectiveTenantUserId.HasValue)
+        {
+            TempData["ErrorMessage"] = "Gecersiz ders acilimi secimi.";
+            ModelState.AddModelError(string.Empty, "Gecersiz ders acilimi secimi.");
+            model = await BuildCreateModelAsync(model, scope);
+            return View(model);
+        }
+
+        var universiteId = await _context.DersAcilimlari
+            .Where(x => x.Id == model.DersAcilimiId)
+            .Select(x => x.UniversiteId)
+            .FirstOrDefaultAsync();
+
         var tarih = model.Tarih.Date;
         var ogrenciIds = model.Ogrenciler.Select(x => x.OgrenciId).Distinct().ToList();
 
@@ -121,7 +140,7 @@ public class DevamsizlikController : Controller
 
         var mevcutKayitlar = await _context.Devamsizliklar
             .Where(x =>
-                x.KullaniciId == scope.TenantUserId &&
+                x.KullaniciId == effectiveTenantUserId.Value &&
                 x.DersAcilimiId == model.DersAcilimiId &&
                 ogrenciIds.Contains(x.OgrenciId) &&
                 x.Tarih.Date == tarih)
@@ -140,7 +159,8 @@ public class DevamsizlikController : Controller
                 {
                     OgrenciId = item.OgrenciId,
                     DersAcilimiId = model.DersAcilimiId,
-                    KullaniciId = scope.TenantUserId,
+                    KullaniciId = effectiveTenantUserId.Value,
+                    UniversiteId = universiteId,
                     Tarih = tarih,
                     KatildiMi = item.KatildiMi,
                     Aciklama = aciklama
@@ -149,6 +169,7 @@ public class DevamsizlikController : Controller
             }
             else
             {
+                mevcut.UniversiteId = universiteId;
                 mevcut.KatildiMi = item.KatildiMi;
                 mevcut.Aciklama = aciklama;
                 guncellenen++;
@@ -172,7 +193,12 @@ public class DevamsizlikController : Controller
         }
 
         var query = _context.Devamsizliklar
-            .Where(x => x.Id == id && x.KullaniciId == scope.TenantUserId);
+            .Where(x => x.Id == id);
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
@@ -201,11 +227,12 @@ public class DevamsizlikController : Controller
             return null;
         }
 
-        if (User.IsInRole(UserRoles.Admin))
+        if (User.IsInRole(UserRoles.Admin) || User.IsInRole(UserRoles.ProjeAdmin))
         {
             return new AccessScope
             {
-                TenantUserId = userId.Value
+                TenantUserId = userId.Value,
+                IsProjectAdmin = User.IsInRole(UserRoles.ProjeAdmin)
             };
         }
 
@@ -241,7 +268,12 @@ public class DevamsizlikController : Controller
             .Include(x => x.Ders)
             .Include(x => x.Sube)
             .ThenInclude(x => x!.Bolum)
-            .Where(x => x.KullaniciId == scope.TenantUserId);
+            .AsQueryable();
+
+        if (!scope.IsProjectAdmin)
+        {
+            acilimQuery = acilimQuery.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
@@ -275,9 +307,10 @@ public class DevamsizlikController : Controller
         model.DersBilgisi = seciliDers.Ders.DersKodu + " - " + seciliDers.Ders.DersAdi + " / " +
                             (seciliDers.Sube != null ? seciliDers.Sube.Bolum.Ad + " " + seciliDers.Sube.SinifSeviyesi + "-" + seciliDers.Sube.SubeKodu : "-");
 
+        var effectiveTenantUserId = await ResolveTenantUserIdAsync(model.DersAcilimiId, scope);
         var mevcutKayitlar = await _context.Devamsizliklar
             .Where(x =>
-                x.KullaniciId == scope.TenantUserId &&
+                effectiveTenantUserId.HasValue && x.KullaniciId == effectiveTenantUserId.Value &&
                 x.DersAcilimiId == model.DersAcilimiId &&
                 x.Tarih.Date == model.Tarih.Date)
             .ToListAsync();
@@ -313,9 +346,23 @@ public class DevamsizlikController : Controller
         return model;
     }
 
+    private async Task<int?> ResolveTenantUserIdAsync(int dersAcilimiId, AccessScope scope)
+    {
+        if (!scope.IsProjectAdmin)
+        {
+            return scope.TenantUserId;
+        }
+
+        return await _context.DersAcilimlari
+            .Where(x => x.Id == dersAcilimiId)
+            .Select(x => (int?)x.KullaniciId)
+            .FirstOrDefaultAsync();
+    }
+
     private sealed class AccessScope
     {
         public int TenantUserId { get; set; }
+        public bool IsProjectAdmin { get; set; }
         public bool IsTeacher { get; set; }
         public List<int> AllowedOpenings { get; set; } = new();
     }

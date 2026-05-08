@@ -1,0 +1,131 @@
+@model KurumAdminIndexViewModel
+
+@{
+    ViewData["Title"] = "Kurum Adminleri";
+}
+
+<div class="mb-4">
+    <div class="admin-hero shadow-sm">
+        <div class="admin-hero-body">
+            <span class="admin-hero-kicker">
+                <i class="bi bi-shield-lock-fill me-1"></i>Merkezi Kullanicilar
+            </span>
+            <h1 class="admin-hero-title">Kurum Adminleri</h1>
+            <p class="admin-hero-subtitle">
+                Ogrenci isleri hesaplarini merkezi olarak olusturun, guncelleyin ve durumlarini izleyin.
+            </p>
+        </div>
+        <a asp-controller="Universite" asp-action="Create" class="btn btn-light kurum-admin-create-btn">Yeni Universite ve Admin</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="dash-stat-card dash-stat--blue h-100">
+            <div class="dash-stat-icon"><i class="bi bi-person-gear"></i></div>
+            <div class="dash-stat-value">@Model.ToplamAdmin</div>
+            <div class="dash-stat-label">Toplam Admin</div>
+            <div class="dash-stat-meta">Tanimli ogrenci isleri hesaplari</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dash-stat-card dash-stat--teal h-100">
+            <div class="dash-stat-icon"><i class="bi bi-person-check"></i></div>
+            <div class="dash-stat-value">@Model.AktifAdmin</div>
+            <div class="dash-stat-label">Aktif Admin</div>
+            <div class="dash-stat-meta">Sisteme giris yapabilen hesaplar</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dash-stat-card dash-stat--rose h-100">
+            <div class="dash-stat-icon"><i class="bi bi-person-x"></i></div>
+            <div class="dash-stat-value">@Model.PasifAdmin</div>
+            <div class="dash-stat-label">Pasif Admin</div>
+            <div class="dash-stat-meta">Gecici olarak kapatilan hesaplar</div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label">Arama</label>
+                <input type="text" name="arama" value="@Model.Arama" class="form-control" placeholder="Ad soyad, kullanici adi veya e-posta" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Durum</label>
+                <select name="durum" class="form-select">
+                    <option value="">Tum Kayitlar</option>
+                    <option value="aktif" selected="@(Model.Durum == "aktif")">Aktif</option>
+                    <option value="pasif" selected="@(Model.Durum == "pasif")">Pasif</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Adminler.Count == 0)
+{
+    <div class="alert alert-info">Kriterlere uygun kurum admini bulunamadi.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model.Adminler)
+        {
+            <div class="col-12">
+                <div class="card shadow-sm border-0 kurum-admin-card">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                                    <h2 class="h5 mb-0">@item.AdSoyad</h2>
+                                    <span class="badge @(item.AktifMi ? "text-bg-success" : "text-bg-secondary")">
+                                        @(item.AktifMi ? "Aktif" : "Pasif")
+                                    </span>
+                                </div>
+                                <div class="text-muted small mb-1">@item.UserName</div>
+                                <div class="text-muted small">@item.Email</div>
+                                <div class="text-muted small mt-1">Universite: @(item.UniversiteAdi ?? "-")</div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 align-content-start">
+                                <span class="kurum-admin-chip"><strong>@item.BolumSayisi</strong> Bolum</span>
+                                <span class="kurum-admin-chip"><strong>@item.SubeSayisi</strong> Sube</span>
+                                <span class="kurum-admin-chip"><strong>@item.OgrenciSayisi</strong> Ogrenci</span>
+                                <span class="kurum-admin-chip"><strong>@item.OgretmenSayisi</strong> Ogretmen</span>
+                                <span class="kurum-admin-chip"><strong>@item.DersSayisi</strong> Ders</span>
+                                <span class="kurum-admin-chip"><strong>@item.DersAcilimiSayisi</strong> Acilim</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-3">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Duzenle</a>
+                            <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm @(item.AktifMi ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(item.AktifMi ? "Pasife Al" : "Aktif Et")
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

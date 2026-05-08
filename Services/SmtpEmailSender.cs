@@ -21,7 +21,8 @@ public class SmtpEmailSender : IEmailSender
             string.IsNullOrWhiteSpace(_options.UserName) ||
             string.IsNullOrWhiteSpace(_options.Password))
         {
-            throw new InvalidOperationException("SMTP ayarlari eksik. Smtp__Password ortam degiskeni tanimli olmalidir.");
+            throw new InvalidOperationException(
+                "SMTP ayarlari eksik. Production konfigurasyonunda Smtp:Host, Smtp:FromAddress, Smtp:UserName ve Smtp:Password alanlari tanimli olmalidir.");
         }
 
         using var message = new MailMessage

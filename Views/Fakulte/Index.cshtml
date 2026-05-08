@@ -1,0 +1,85 @@
+@model FakulteIndexViewModel
+
+@{
+    ViewData["Title"] = "Fakulteler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Fakulteler</h1>
+        <p class="text-muted mb-0">Universitelerin altindaki fakulte yapisini yonetin.</p>
+    </div>
+    <a asp-action="Create" asp-route-universiteId="@Model.UniversiteId" class="btn btn-primary">Yeni Fakulte</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label">Universite</label>
+                <select name="universiteId" class="form-select" asp-for="UniversiteId" asp-items="Model.UniversiteListesi"></select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Fakulteler.Count == 0)
+{
+    <div class="alert alert-info">Kayitli fakulte bulunamadi.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Universite</th>
+                    <th>Fakulte</th>
+                    <th>Telefon</th>
+                    <th>Bolum Sayisi</th>
+                    <th>Durum</th>
+                    <th style="width: 180px;">Islem</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Fakulteler)
+            {
+                <tr>
+                    <td>@item.UniversiteAdi</td>
+                    <td>@item.Ad</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Telefon) ? "-" : item.Telefon)</td>
+                    <td>@item.BolumSayisi</td>
+                    <td>
+                        <span class="badge @(item.AktifMi ? "text-bg-success" : "text-bg-secondary")">
+                            @(item.AktifMi ? "Aktif" : "Pasif")
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Duzenle</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bu fakulte silinsin mi?')">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

@@ -24,7 +24,7 @@ public class HaftalikDersNotuController : Controller
         _dosyaService = dosyaService;
     }
 
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Ogretmen)]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
     public async Task<IActionResult> Index(int? dersAcilimiId)
     {
         var scope = await GetManageScopeAsync();
@@ -39,7 +39,12 @@ public class HaftalikDersNotuController : Controller
             .Include(x => x.DersAcilimi)
             .ThenInclude(x => x.Sube)
             .ThenInclude(x => x!.Bolum)
-            .Where(x => x.KullaniciId == scope.TenantUserId);
+            .AsQueryable();
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
@@ -78,7 +83,7 @@ public class HaftalikDersNotuController : Controller
         return View(model);
     }
 
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Ogretmen)]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
     [HttpGet]
     public async Task<IActionResult> Create(int? dersAcilimiId)
     {
@@ -97,7 +102,7 @@ public class HaftalikDersNotuController : Controller
         return View(model);
     }
 
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Ogretmen)]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(HaftalikDersNotuFormViewModel model)
@@ -122,8 +127,22 @@ public class HaftalikDersNotuController : Controller
             return View(model);
         }
 
+        var effectiveTenantUserId = await ResolveTenantUserIdAsync(model.DersAcilimiId, scope);
+        if (!effectiveTenantUserId.HasValue)
+        {
+            TempData["ErrorMessage"] = "Gecersiz ders acilimi secimi.";
+            ModelState.AddModelError(nameof(model.DersAcilimiId), "Gecersiz ders acilimi secimi.");
+            model.DersAcilimiListesi = await GetManageOpeningListAsync(scope, model.DersAcilimiId);
+            return View(model);
+        }
+
+        var universiteId = await _context.DersAcilimlari
+            .Where(x => x.Id == model.DersAcilimiId)
+            .Select(x => x.UniversiteId)
+            .FirstOrDefaultAsync();
+
         if (await _context.HaftalikDersNotlari.AnyAsync(x =>
-                x.KullaniciId == scope.TenantUserId &&
+                x.KullaniciId == effectiveTenantUserId.Value &&
                 x.DersAcilimiId == model.DersAcilimiId &&
                 x.HaftaNo == model.HaftaNo))
         {
@@ -144,7 +163,8 @@ public class HaftalikDersNotuController : Controller
 
         _context.HaftalikDersNotlari.Add(new HaftalikDersNotu
         {
-            KullaniciId = scope.TenantUserId,
+            KullaniciId = effectiveTenantUserId.Value,
+            UniversiteId = universiteId,
             DersAcilimiId = model.DersAcilimiId,
             HaftaNo = model.HaftaNo,
             Konu = model.Konu.Trim(),
@@ -159,7 +179,7 @@ public class HaftalikDersNotuController : Controller
         return RedirectToAction(nameof(Index), new { dersAcilimiId = model.DersAcilimiId });
     }
 
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Ogretmen)]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -170,7 +190,12 @@ public class HaftalikDersNotuController : Controller
         }
 
         var query = _context.HaftalikDersNotlari
-            .Where(x => x.Id == id && x.KullaniciId == scope.TenantUserId);
+            .Where(x => x.Id == id);
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
@@ -197,7 +222,7 @@ public class HaftalikDersNotuController : Controller
         return View(model);
     }
 
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Ogretmen)]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, HaftalikDersNotuFormViewModel model)
@@ -209,7 +234,12 @@ public class HaftalikDersNotuController : Controller
         }
 
         var query = _context.HaftalikDersNotlari
-            .Where(x => x.Id == id && x.KullaniciId == scope.TenantUserId);
+            .Where(x => x.Id == id);
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
@@ -236,8 +266,22 @@ public class HaftalikDersNotuController : Controller
             return View(model);
         }
 
+        var effectiveTenantUserId = await ResolveTenantUserIdAsync(model.DersAcilimiId, scope);
+        if (!effectiveTenantUserId.HasValue)
+        {
+            TempData["ErrorMessage"] = "Gecersiz ders acilimi secimi.";
+            ModelState.AddModelError(nameof(model.DersAcilimiId), "Gecersiz ders acilimi secimi.");
+            model.DersAcilimiListesi = await GetManageOpeningListAsync(scope, model.DersAcilimiId);
+            return View(model);
+        }
+
+        var universiteId = await _context.DersAcilimlari
+            .Where(x => x.Id == model.DersAcilimiId)
+            .Select(x => x.UniversiteId)
+            .FirstOrDefaultAsync();
+
         if (await _context.HaftalikDersNotlari.AnyAsync(x =>
-                x.KullaniciId == scope.TenantUserId &&
+                x.KullaniciId == effectiveTenantUserId.Value &&
                 x.DersAcilimiId == model.DersAcilimiId &&
                 x.HaftaNo == model.HaftaNo &&
                 x.Id != id))
@@ -258,6 +302,8 @@ public class HaftalikDersNotuController : Controller
         }
 
         kayit.DersAcilimiId = model.DersAcilimiId;
+        kayit.KullaniciId = effectiveTenantUserId.Value;
+        kayit.UniversiteId = universiteId;
         kayit.HaftaNo = model.HaftaNo;
         kayit.Konu = model.Konu.Trim();
         kayit.Aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim();
@@ -270,7 +316,7 @@ public class HaftalikDersNotuController : Controller
         return RedirectToAction(nameof(Index), new { dersAcilimiId = model.DersAcilimiId });
     }
 
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Ogretmen)]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
@@ -282,7 +328,12 @@ public class HaftalikDersNotuController : Controller
         }
 
         var query = _context.HaftalikDersNotlari
-            .Where(x => x.Id == id && x.KullaniciId == scope.TenantUserId);
+            .Where(x => x.Id == id);
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
@@ -381,11 +432,12 @@ public class HaftalikDersNotuController : Controller
             return null;
         }
 
-        if (User.IsInRole(UserRoles.Admin))
+        if (User.IsInRole(UserRoles.Admin) || User.IsInRole(UserRoles.ProjeAdmin))
         {
             return new AccessScope
             {
-                TenantUserId = userId.Value
+                TenantUserId = userId.Value,
+                IsProjectAdmin = User.IsInRole(UserRoles.ProjeAdmin)
             };
         }
 
@@ -422,7 +474,9 @@ public class HaftalikDersNotuController : Controller
             return false;
         }
 
-        return await _context.DersAcilimlari.AnyAsync(x => x.Id == dersAcilimiId && x.KullaniciId == scope.TenantUserId);
+        return scope.IsProjectAdmin
+            ? await _context.DersAcilimlari.AnyAsync(x => x.Id == dersAcilimiId)
+            : await _context.DersAcilimlari.AnyAsync(x => x.Id == dersAcilimiId && x.KullaniciId == scope.TenantUserId);
     }
 
     private async Task<List<SelectListItem>> GetManageOpeningListAsync(AccessScope scope, int? selectedId)
@@ -431,7 +485,12 @@ public class HaftalikDersNotuController : Controller
             .Include(x => x.Ders)
             .Include(x => x.Sube)
             .ThenInclude(x => x!.Bolum)
-            .Where(x => x.KullaniciId == scope.TenantUserId);
+            .AsQueryable();
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
 
         if (scope.IsTeacher)
         {
@@ -450,9 +509,23 @@ public class HaftalikDersNotuController : Controller
             .ToListAsync();
     }
 
+    private async Task<int?> ResolveTenantUserIdAsync(int dersAcilimiId, AccessScope scope)
+    {
+        if (!scope.IsProjectAdmin)
+        {
+            return scope.TenantUserId;
+        }
+
+        return await _context.DersAcilimlari
+            .Where(x => x.Id == dersAcilimiId)
+            .Select(x => (int?)x.KullaniciId)
+            .FirstOrDefaultAsync();
+    }
+
     private sealed class AccessScope
     {
         public int TenantUserId { get; set; }
+        public bool IsProjectAdmin { get; set; }
         public bool IsTeacher { get; set; }
         public List<int> AllowedOpenings { get; set; } = new();
     }

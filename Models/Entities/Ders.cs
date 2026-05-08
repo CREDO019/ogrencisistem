@@ -17,8 +17,14 @@ public class Ders
     [Range(1, 10)]
     public int Kredi { get; set; }
 
+    [Range(typeof(decimal), "0.5", "60")]
+    public decimal EctsKredisi { get; set; } = 5;
+
     [StringLength(500)]
     public string? Aciklama { get; set; }
+
+    public int? UniversiteId { get; set; }
+    public Universite? Universite { get; set; }
 
     public int KullaniciId { get; set; }
     public Kullanici Kullanici { get; set; } = null!;

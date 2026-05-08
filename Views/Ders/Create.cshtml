@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Ders Ekle";
+    var showOwnerSelect = Model.KullaniciListesi.Count > 0;
 }
 
 <div class="row justify-content-center">
@@ -14,6 +15,17 @@
 
                 <form asp-action="Create" method="post">
                     @Html.AntiForgeryToken()
+
+                    @if (showOwnerSelect)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="HedefKullaniciId" class="form-label"></label>
+                            <select asp-for="HedefKullaniciId" asp-items="Model.KullaniciListesi" class="form-select">
+                                <option value="">Admin seciniz</option>
+                            </select>
+                            <span asp-validation-for="HedefKullaniciId" class="text-danger"></span>
+                        </div>
+                    }
 
                     <div class="mb-3">
                         <label asp-for="DersKodu" class="form-label"></label>
@@ -31,6 +43,12 @@
                         <label asp-for="Kredi" class="form-label"></label>
                         <input asp-for="Kredi" class="form-control" />
                         <span asp-validation-for="Kredi" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EctsKredisi" class="form-label"></label>
+                        <input asp-for="EctsKredisi" class="form-control" />
+                        <span asp-validation-for="EctsKredisi" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">

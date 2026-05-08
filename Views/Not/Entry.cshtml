@@ -1,0 +1,171 @@
+@model NotTopluGirisViewModel
+
+@{
+    ViewData["Title"] = "Toplu Not Girişi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Toplu Not Girişi</h1>
+        <p class="text-muted small mb-0 mt-1">Önce taslağı kaydet, sonra sınıf istatistiğini kontrol edip notları yayınla.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between gap-3">
+                    <div>
+                        <div class="small text-muted">Ders Açılımı</div>
+                        <div class="fw-semibold">@Model.DersBilgisi</div>
+                        <div class="small text-muted">@Model.SubeBilgisi</div>
+                        <div class="small text-muted">@Model.AkademikYil / @Model.Donem</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Öğretmen</div>
+                        <div class="fw-semibold">@(string.IsNullOrWhiteSpace(Model.OgretmenAdiSoyadi) ? "-" : Model.OgretmenAdiSoyadi)</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Kredi</div>
+                        <div class="fw-semibold">@Model.EctsKredisi.ToString("0.##") ECTS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Değerlendirme</span>
+                    <span class="badge @(Model.BagilDegerlendirmeAktifMi ? "bg-primary" : "bg-secondary")">@(Model.BagilDegerlendirmeAktifMi ? "Bağıl" : "Mutlak")</span>
+                </div>
+                <div class="small text-muted mb-1">Ağırlık</div>
+                <div class="fw-semibold mb-2">Vize %@Model.VizeAgirlikYuzdesi / Final %@Model.FinalAgirlikYuzdesi</div>
+                <div class="small text-muted mb-1">Sınıf İstatistiği</div>
+                <div class="fw-semibold mb-2">Ort: @(Model.SinifOrtalamasi?.ToString("0.##") ?? "-") / Std: @(Model.StandartSapma?.ToString("0.##") ?? "-")</div>
+                <div class="small text-muted mb-1">Yayın Durumu</div>
+                <div class="fw-semibold">
+                    @if (Model.NotlarYayinlandiMi)
+                    {
+                        <span class="badge bg-success">Yayınlandı</span>
+                        @if (Model.NotlarYayinlanmaTarihi.HasValue)
+                        {
+                            <span class="small text-muted ms-2">@Model.NotlarYayinlanmaTarihi.Value.ToString("dd.MM.yyyy HH:mm")</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Taslak</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form asp-action="SaveDraft" method="post">
+    @Html.AntiForgeryToken()
+    <input asp-for="DersAcilimiId" type="hidden" />
+    <input asp-for="DersBilgisi" type="hidden" />
+    <input asp-for="SubeBilgisi" type="hidden" />
+    <input asp-for="OgretmenAdiSoyadi" type="hidden" />
+    <input asp-for="AkademikYil" type="hidden" />
+    <input asp-for="Donem" type="hidden" />
+    <input asp-for="EctsKredisi" type="hidden" />
+    <input asp-for="VizeAgirlikYuzdesi" type="hidden" />
+    <input asp-for="FinalAgirlikYuzdesi" type="hidden" />
+    <input asp-for="BagilDegerlendirmeAktifMi" type="hidden" />
+    <input asp-for="NotlarYayinlandiMi" type="hidden" />
+    <input asp-for="SaltOkunur" type="hidden" />
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Öğrenci</th>
+                            <th style="width: 110px;">Vize</th>
+                            <th style="width: 110px;">Final</th>
+                            <th style="width: 120px;">Ham Başarı</th>
+                            <th style="width: 90px;">T Notu</th>
+                            <th style="width: 80px;">Harf</th>
+                            <th style="width: 90px;">Durum</th>
+                            <th style="min-width: 220px;">Açıklama</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.OgrenciNotlari.Count; i++)
+                    {
+                        var satir = Model.OgrenciNotlari[i];
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@satir.OgrenciAdiSoyadi</div>
+                                <div class="small text-muted">@satir.Numara</div>
+                                <input asp-for="OgrenciNotlari[i].OgrenciId" type="hidden" />
+                                <input asp-for="OgrenciNotlari[i].OgrenciAdiSoyadi" type="hidden" />
+                                <input asp-for="OgrenciNotlari[i].Numara" type="hidden" />
+                            </td>
+                            <td>
+                                <input asp-for="OgrenciNotlari[i].Vize" class="form-control form-control-sm" readonly="@(Model.SaltOkunur ? "readonly" : null)" />
+                            </td>
+                            <td>
+                                <input asp-for="OgrenciNotlari[i].Final" class="form-control form-control-sm" readonly="@(Model.SaltOkunur ? "readonly" : null)" />
+                            </td>
+                            <td class="fw-semibold">@(satir.HamBasariNotu?.ToString("0.##") ?? "-")</td>
+                            <td>@(satir.TNotu?.ToString("0.##") ?? "-")</td>
+                            <td>@(string.IsNullOrWhiteSpace(satir.HarfNotu) ? "-" : satir.HarfNotu)</td>
+                            <td>
+                                @if (satir.GectiMi.HasValue)
+                                {
+                                    <span class="badge @(satir.GectiMi == true ? "bg-success" : "bg-danger")">
+                                        @(satir.GectiMi == true ? "Geçti" : "Kaldı")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                <textarea asp-for="OgrenciNotlari[i].Aciklama" class="form-control form-control-sm" rows="2" readonly="@(Model.SaltOkunur ? "readonly" : null)"></textarea>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.SaltOkunur)
+    {
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Taslağı Kaydet</button>
+            <button formaction="@Url.Action("Publish", "Not", new { dersAcilimiId = Model.DersAcilimiId })" formmethod="post" type="submit" class="btn btn-success">
+                Notları Yayınla
+            </button>
+            @if (Model.NotlarYayinlandiMi)
+            {
+                <button formaction="@Url.Action("Unpublish", "Not", new { dersAcilimiId = Model.DersAcilimiId })" formmethod="post" type="submit" class="btn btn-outline-danger">
+                    Yayından Kaldır
+                </button>
+            }
+        </div>
+    }
+</form>

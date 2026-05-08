@@ -319,6 +319,13 @@ body {
     flex-shrink: 0;
 }
 
+.dash-shortcut-icon i,
+.dash-stat-icon i,
+.admin-hero-kicker i {
+    display: inline-block;
+    line-height: 1;
+}
+
 .dash-icon--blue   { background: #eaf2ff; color: #1769e0; }
 .dash-icon--teal   { background: #ecfdf5; color: #0f766e; }
 .dash-icon--violet { background: #f5f3ff; color: #7c3aed; }
@@ -495,6 +502,27 @@ body {
 .app-role-badge {
     font-size: 0.8rem;
     font-weight: 600;
+}
+
+.kurum-admin-create-btn {
+    align-self: flex-start;
+    font-weight: 600;
+}
+
+.kurum-admin-card {
+    border-radius: 1rem;
+}
+
+.kurum-admin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    color: #334155;
+    font-size: 0.9rem;
 }
 
 .app-user-name {

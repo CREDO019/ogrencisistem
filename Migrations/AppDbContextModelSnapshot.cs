@@ -38,10 +38,20 @@ namespace OgrenciDersYonetim.Migrations
                     b.Property<bool>("AktifMi")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("FakulteId")
+                        .HasColumnType("int");
+
                     b.Property<int>("KullaniciId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("FakulteId");
+
+                    b.HasIndex("UniversiteId");
 
                     b.HasIndex("KullaniciId", "Ad")
                         .IsUnique();
@@ -71,13 +81,23 @@ namespace OgrenciDersYonetim.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<decimal>("EctsKredisi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(4,2)")
+                        .HasDefaultValue(5m);
+
                     b.Property<int>("Kredi")
                         .HasColumnType("int");
 
                     b.Property<int>("KullaniciId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UniversiteId");
 
                     b.HasIndex("KullaniciId", "DersKodu")
                         .IsUnique();
@@ -101,6 +121,11 @@ namespace OgrenciDersYonetim.Migrations
                     b.Property<bool>("AktifMi")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("BagilDegerlendirmeAktifMi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<int>("DersId")
                         .HasColumnType("int");
 
@@ -109,14 +134,39 @@ namespace OgrenciDersYonetim.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<double>("FinalAgirlikYuzdesi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("float")
+                        .HasDefaultValue(60.0);
+
                     b.Property<int>("KullaniciId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("NotlarYayinlandiMi")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("NotlarYayinlanmaTarihi")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("OgretmenId")
                         .HasColumnType("int");
 
+                    b.Property<double?>("SinifOrtalamasi")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("StandartSapma")
+                        .HasColumnType("float");
+
                     b.Property<int?>("SubeId")
                         .HasColumnType("int");
+
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("VizeAgirlikYuzdesi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("float")
+                        .HasDefaultValue(40.0);
 
                     b.HasKey("Id");
 
@@ -125,6 +175,8 @@ namespace OgrenciDersYonetim.Migrations
                     b.HasIndex("OgretmenId");
 
                     b.HasIndex("SubeId");
+
+                    b.HasIndex("UniversiteId");
 
                     b.HasIndex("KullaniciId", "DersId", "SubeId", "AkademikYil", "Donem")
                         .IsUnique()
@@ -160,16 +212,68 @@ namespace OgrenciDersYonetim.Migrations
                     b.Property<DateTime>("Tarih")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DersAcilimiId");
 
                     b.HasIndex("OgrenciId");
 
+                    b.HasIndex("UniversiteId");
+
                     b.HasIndex("KullaniciId", "OgrenciId", "DersAcilimiId", "Tarih")
                         .IsUnique();
 
                     b.ToTable("Devamsizliklar");
+                });
+
+            modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Fakulte", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AcikAdres")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("AdresIl")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("AdresIlce")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("AktifMi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Telefon")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("UniversiteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WebAdresi")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UniversiteId", "Ad")
+                        .IsUnique();
+
+                    b.ToTable("Fakulteler");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.HaftalikDersNotu", b =>
@@ -214,9 +318,14 @@ namespace OgrenciDersYonetim.Migrations
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DersAcilimiId");
+
+                    b.HasIndex("UniversiteId");
 
                     b.HasIndex("KullaniciId", "DersAcilimiId", "HaftaNo")
                         .IsUnique();
@@ -248,6 +357,11 @@ namespace OgrenciDersYonetim.Migrations
                     b.Property<int?>("BagliOgretmenId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("BirincilAdminMi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -267,6 +381,9 @@ namespace OgrenciDersYonetim.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)")
                         .HasDefaultValue("Admin");
+
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
 
                     b.Property<string>("UserName")
                         .IsRequired()
@@ -288,6 +405,10 @@ namespace OgrenciDersYonetim.Migrations
 
                     b.HasIndex("UserName")
                         .IsUnique();
+
+                    b.HasIndex("UniversiteId", "BirincilAdminMi")
+                        .IsUnique()
+                        .HasFilter("[UniversiteId] IS NOT NULL AND [BirincilAdminMi] = 1");
 
                     b.ToTable("Kullanicilar");
                 });
@@ -316,6 +437,9 @@ namespace OgrenciDersYonetim.Migrations
                     b.Property<DateTime?>("GuncellenmeTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<double>("HamBasariNotu")
+                        .HasColumnType("float");
+
                     b.Property<string>("HarfNotu")
                         .IsRequired()
                         .HasMaxLength(5)
@@ -333,7 +457,16 @@ namespace OgrenciDersYonetim.Migrations
                     b.Property<double>("Ortalama")
                         .HasColumnType("float");
 
+                    b.Property<double?>("TNotu")
+                        .HasColumnType("float");
+
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
                     b.Property<double>("Vize")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("ZNotu")
                         .HasColumnType("float");
 
                     b.HasKey("Id");
@@ -341,6 +474,8 @@ namespace OgrenciDersYonetim.Migrations
                     b.HasIndex("DersAcilimiId");
 
                     b.HasIndex("OgrenciId");
+
+                    b.HasIndex("UniversiteId");
 
                     b.HasIndex("KullaniciId", "OgrenciId", "DersAcilimiId")
                         .IsUnique();
@@ -436,9 +571,14 @@ namespace OgrenciDersYonetim.Migrations
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
 
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("SubeId");
+
+                    b.HasIndex("UniversiteId");
 
                     b.HasIndex("KullaniciId", "Numara")
                         .IsUnique();
@@ -562,6 +702,9 @@ namespace OgrenciDersYonetim.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Unvan")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
@@ -569,6 +712,8 @@ namespace OgrenciDersYonetim.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BolumId");
+
+                    b.HasIndex("UniversiteId");
 
                     b.HasIndex("KullaniciId", "Email")
                         .IsUnique();
@@ -632,6 +777,44 @@ namespace OgrenciDersYonetim.Migrations
                     b.ToTable("PasswordResetTokens");
                 });
 
+            modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("KullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("KullanildiMi")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("KullanilmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("SonKullanmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KullaniciId");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("RefreshTokenlar");
+                });
+
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Sube", b =>
                 {
                     b.Property<int>("Id")
@@ -657,9 +840,14 @@ namespace OgrenciDersYonetim.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<int?>("UniversiteId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BolumId");
+
+                    b.HasIndex("UniversiteId");
 
                     b.HasIndex("KullaniciId", "BolumId", "SinifSeviyesi", "SubeKodu")
                         .IsUnique();
@@ -667,15 +855,107 @@ namespace OgrenciDersYonetim.Migrations
                     b.ToTable("Subeler");
                 });
 
+            modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Universite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AcikAdres")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("AdresIl")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("AdresIlce")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("AktifMi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("KisaAd")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("KurulusYili")
+                        .HasColumnType("int");
+
+                    b.Property<string>("KurumsalEposta")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LogoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("OgrenciIsleriTelefonu")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PostaKodu")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("RektorlukTelefonu")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Telefon")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("WebAdresi")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ad")
+                        .IsUnique();
+
+                    b.HasIndex("KisaAd")
+                        .IsUnique()
+                        .HasFilter("[KisaAd] IS NOT NULL");
+
+                    b.ToTable("Universiteler");
+                });
+
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Bolum", b =>
                 {
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Fakulte", "Fakulte")
+                        .WithMany("Bolumler")
+                        .HasForeignKey("FakulteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("OgrenciDersYonetim.Models.Entities.Kullanici", "Kullanici")
                         .WithMany("Bolumler")
                         .HasForeignKey("KullaniciId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Bolumler")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Fakulte");
+
                     b.Navigation("Kullanici");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Ders", b =>
@@ -686,7 +966,14 @@ namespace OgrenciDersYonetim.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Dersler")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Kullanici");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.DersAcilimi", b =>
@@ -713,6 +1000,11 @@ namespace OgrenciDersYonetim.Migrations
                         .HasForeignKey("SubeId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("DersAcilimlari")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Ders");
 
                     b.Navigation("Kullanici");
@@ -720,6 +1012,8 @@ namespace OgrenciDersYonetim.Migrations
                     b.Navigation("Ogretmen");
 
                     b.Navigation("Sube");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Devamsizlik", b =>
@@ -742,11 +1036,29 @@ namespace OgrenciDersYonetim.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Devamsizliklar")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("DersAcilimi");
 
                     b.Navigation("Kullanici");
 
                     b.Navigation("Ogrenci");
+
+                    b.Navigation("Universite");
+                });
+
+            modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Fakulte", b =>
+                {
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Fakulteler")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.HaftalikDersNotu", b =>
@@ -763,9 +1075,16 @@ namespace OgrenciDersYonetim.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("HaftalikDersNotlari")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("DersAcilimi");
 
                     b.Navigation("Kullanici");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Kullanici", b =>
@@ -780,9 +1099,16 @@ namespace OgrenciDersYonetim.Migrations
                         .HasForeignKey("OgrenciDersYonetim.Models.Entities.Kullanici", "BagliOgretmenId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Kullanicilar")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("BagliOgrenci");
 
                     b.Navigation("BagliOgretmen");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Not", b =>
@@ -805,11 +1131,18 @@ namespace OgrenciDersYonetim.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Notlar")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("DersAcilimi");
 
                     b.Navigation("Kullanici");
 
                     b.Navigation("Ogrenci");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Ogrenci", b =>
@@ -825,9 +1158,16 @@ namespace OgrenciDersYonetim.Migrations
                         .HasForeignKey("SubeId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Ogrenciler")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Kullanici");
 
                     b.Navigation("Sube");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.OgrenciDers", b =>
@@ -862,9 +1202,16 @@ namespace OgrenciDersYonetim.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Ogretmenler")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Bolum");
 
                     b.Navigation("Kullanici");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.OgretmenDers", b =>
@@ -897,6 +1244,17 @@ namespace OgrenciDersYonetim.Migrations
                     b.Navigation("Kullanici");
                 });
 
+            modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Kullanici", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
+                });
+
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Sube", b =>
                 {
                     b.HasOne("OgrenciDersYonetim.Models.Entities.Bolum", "Bolum")
@@ -911,9 +1269,16 @@ namespace OgrenciDersYonetim.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("OgrenciDersYonetim.Models.Entities.Universite", "Universite")
+                        .WithMany("Subeler")
+                        .HasForeignKey("UniversiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Bolum");
 
                     b.Navigation("Kullanici");
+
+                    b.Navigation("Universite");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Bolum", b =>
@@ -939,6 +1304,11 @@ namespace OgrenciDersYonetim.Migrations
                     b.Navigation("Notlar");
 
                     b.Navigation("OgrenciDersler");
+                });
+
+            modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Fakulte", b =>
+                {
+                    b.Navigation("Bolumler");
                 });
 
             modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Kullanici", b =>
@@ -983,6 +1353,31 @@ namespace OgrenciDersYonetim.Migrations
                     b.Navigation("DersAcilimlari");
 
                     b.Navigation("Ogrenciler");
+                });
+
+            modelBuilder.Entity("OgrenciDersYonetim.Models.Entities.Universite", b =>
+                {
+                    b.Navigation("Bolumler");
+
+                    b.Navigation("DersAcilimlari");
+
+                    b.Navigation("Dersler");
+
+                    b.Navigation("Devamsizliklar");
+
+                    b.Navigation("Fakulteler");
+
+                    b.Navigation("HaftalikDersNotlari");
+
+                    b.Navigation("Kullanicilar");
+
+                    b.Navigation("Notlar");
+
+                    b.Navigation("Ogrenciler");
+
+                    b.Navigation("Ogretmenler");
+
+                    b.Navigation("Subeler");
                 });
 #pragma warning restore 612, 618
         }

@@ -9,7 +9,7 @@ using OgrenciDersYonetim.Models.ViewModels;
 
 namespace OgrenciDersYonetim.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin)]
 [SessionAuthorize]
 public class OgretmenDersController : Controller
 {
@@ -29,7 +29,7 @@ public class OgretmenDersController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        var model = await BuildPageModelAsync(userId.Value, ogretmenId, ogretmenArama);
+        var model = await BuildPageModelAsync(userId.Value, User.IsProjectAdmin(), ogretmenId, ogretmenArama);
         return View(model);
     }
 
@@ -43,25 +43,27 @@ public class OgretmenDersController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = "Lutfen formu kontrol ediniz.";
-            model = await BuildPageModelAsync(userId.Value, model.OgretmenId, model.OgretmenArama);
+            model = await BuildPageModelAsync(userId.Value, isProjectAdmin, model.OgretmenId, model.OgretmenArama);
             return View(model);
         }
 
         var ogretmen = await _context.Ogretmenler
             .Include(x => x.Bolum)
-            .FirstOrDefaultAsync(x => x.Id == model.OgretmenId && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == model.OgretmenId && (isProjectAdmin || x.KullaniciId == userId.Value));
 
         var ders = await _context.Dersler
-            .FirstOrDefaultAsync(x => x.Id == model.DersId && x.KullaniciId == userId.Value);
+            .FirstOrDefaultAsync(x => x.Id == model.DersId && (isProjectAdmin || x.KullaniciId == userId.Value));
 
-        if (ogretmen is null || ders is null)
+        if (ogretmen is null || ders is null || ogretmen.KullaniciId != ders.KullaniciId)
         {
             TempData["ErrorMessage"] = "Gecersiz ogretmen veya ders secimi.";
             ModelState.AddModelError(string.Empty, "Gecersiz ogretmen veya ders secimi.");
-            model = await BuildPageModelAsync(userId.Value, model.OgretmenId, model.OgretmenArama);
+            model = await BuildPageModelAsync(userId.Value, isProjectAdmin, model.OgretmenId, model.OgretmenArama);
             return View(model);
         }
 
@@ -72,7 +74,7 @@ public class OgretmenDersController : Controller
         {
             TempData["ErrorMessage"] = "Bu ders zaten bu ogretmene atanmis.";
             ModelState.AddModelError(string.Empty, "Bu ders zaten bu ogretmene atanmis.");
-            model = await BuildPageModelAsync(userId.Value, model.OgretmenId, model.OgretmenArama);
+            model = await BuildPageModelAsync(userId.Value, isProjectAdmin, model.OgretmenId, model.OgretmenArama);
             return View(model);
         }
 
@@ -100,14 +102,16 @@ public class OgretmenDersController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+
         var atama = await _context.OgretmenDersler
             .Include(x => x.Ogretmen)
             .Include(x => x.Ders)
             .FirstOrDefaultAsync(x =>
                 x.OgretmenId == ogretmenId &&
                 x.DersId == dersId &&
-                x.Ogretmen.KullaniciId == userId.Value &&
-                x.Ders.KullaniciId == userId.Value);
+                (isProjectAdmin || (x.Ogretmen.KullaniciId == userId.Value &&
+                                    x.Ders.KullaniciId == userId.Value)));
 
         if (atama is null)
         {
@@ -122,7 +126,7 @@ public class OgretmenDersController : Controller
         return RedirectToAction(nameof(Assign), new { ogretmenId });
     }
 
-    private async Task<OgretmenDersAtamaViewModel> BuildPageModelAsync(int userId, int? selectedOgretmenId, string? ogretmenArama)
+    private async Task<OgretmenDersAtamaViewModel> BuildPageModelAsync(int userId, bool isProjectAdmin, int? selectedOgretmenId, string? ogretmenArama)
     {
         var model = new OgretmenDersAtamaViewModel
         {
@@ -131,7 +135,12 @@ public class OgretmenDersController : Controller
 
         var ogretmenQuery = _context.Ogretmenler
             .Include(x => x.Bolum)
-            .Where(x => x.KullaniciId == userId);
+            .AsQueryable();
+
+        if (!isProjectAdmin)
+        {
+            ogretmenQuery = ogretmenQuery.Where(x => x.KullaniciId == userId);
+        }
 
         if (!string.IsNullOrWhiteSpace(model.OgretmenArama))
         {
@@ -184,7 +193,7 @@ public class OgretmenDersController : Controller
             .ToListAsync();
 
         var dersler = await _context.Dersler
-            .Where(x => x.KullaniciId == userId)
+            .Where(x => x.KullaniciId == seciliOgretmen.KullaniciId)
             .OrderBy(x => x.DersKodu)
             .ThenBy(x => x.DersAdi)
             .ToListAsync();

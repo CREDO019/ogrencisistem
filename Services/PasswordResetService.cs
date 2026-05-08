@@ -46,7 +46,7 @@ public class PasswordResetService
         var kullanici = await _context.Kullanicilar
             .FirstOrDefaultAsync(x =>
                 x.AktifMi &&
-                (x.Rol == UserRoles.Ogrenci || x.Rol == UserRoles.Ogretmen) &&
+                (x.Rol == UserRoles.Admin || x.Rol == UserRoles.Ogrenci || x.Rol == UserRoles.Ogretmen) &&
                 (x.UserName == userNameOrEmail.Trim() || x.Email == normalizedValue));
 
         if (kullanici is null)

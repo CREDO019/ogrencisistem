@@ -24,6 +24,10 @@
                         <td>@Model.Kredi</td>
                     </tr>
                     <tr>
+                        <th>ECTS Kredisi</th>
+                        <td>@Model.EctsKredisi.ToString("0.##")</td>
+                    </tr>
+                    <tr>
                         <th>Açıklama</th>
                         <td>@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "-" : Model.Aciklama)</td>
                     </tr>

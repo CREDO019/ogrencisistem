@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace OgrenciDersYonetim.Models.ViewModels;
 
@@ -18,7 +19,16 @@ public class DersFormViewModel
     [Display(Name = "Kredi")]
     public int Kredi { get; set; }
 
+    [Range(typeof(decimal), "0.5", "60", ErrorMessage = "ECTS kredisi 0.5 ile 60 arasinda olmalidir.")]
+    [Display(Name = "ECTS Kredisi")]
+    public decimal EctsKredisi { get; set; } = 5;
+
     [StringLength(500, ErrorMessage = "Aciklama en fazla 500 karakter olabilir.")]
     [Display(Name = "Aciklama")]
     public string? Aciklama { get; set; }
+
+    [Display(Name = "Kayit Sahibi Admin")]
+    public int? HedefKullaniciId { get; set; }
+
+    public List<SelectListItem> KullaniciListesi { get; set; } = new();
 }

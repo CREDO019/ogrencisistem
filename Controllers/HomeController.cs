@@ -48,6 +48,7 @@ public class HomeController : Controller
 
         return rol switch
         {
+            UserRoles.ProjeAdmin => RedirectToAction(nameof(AdminDashboard)),
             UserRoles.Admin => RedirectToAction(nameof(AdminDashboard)),
             UserRoles.Ogretmen => RedirectToAction(nameof(TeacherDashboard)),
             UserRoles.Ogrenci => RedirectToAction(nameof(StudentDashboard)),
@@ -55,7 +56,7 @@ public class HomeController : Controller
         };
     }
 
-    [Authorize(Roles = UserRoles.Admin)]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin)]
     [SessionAuthorize]
     public async Task<IActionResult> AdminDashboard()
     {
@@ -65,21 +66,53 @@ public class HomeController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        var isProjectAdmin = User.IsProjectAdmin();
+        var currentUniversiteId = await _context.Kullanicilar
+            .Where(x => x.Id == userId.Value)
+            .Select(x => x.UniversiteId)
+            .FirstOrDefaultAsync();
+
         var model = new DashboardViewModel
         {
             KullaniciAdi = HttpContext.Session.GetString(SessionKeys.AdSoyad)
                           ?? HttpContext.Session.GetString(SessionKeys.UserName)
                           ?? string.Empty,
-            Rol = HttpContext.Session.GetString(SessionKeys.Rol) ?? string.Empty,
-            ToplamBolum = await _context.Bolumler.CountAsync(x => x.KullaniciId == userId.Value),
-            ToplamSube = await _context.Subeler.CountAsync(x => x.KullaniciId == userId.Value),
-            ToplamOgrenci = await _context.Ogrenciler.CountAsync(x => x.KullaniciId == userId.Value),
-            ToplamOgretmen = await _context.Ogretmenler.CountAsync(x => x.KullaniciId == userId.Value),
-            ToplamDers = await _context.Dersler.CountAsync(x => x.KullaniciId == userId.Value),
-            ToplamDersAcilimi = await _context.DersAcilimlari.CountAsync(x => x.KullaniciId == userId.Value),
-            ToplamNot = await _context.Notlar.CountAsync(x => x.KullaniciId == userId.Value),
-            ToplamOgrenciAtama = await _context.OgrenciDersler.CountAsync(x => x.Ogrenci.KullaniciId == userId.Value),
-            ToplamOgretmenAtama = await _context.DersAcilimlari.CountAsync(x => x.KullaniciId == userId.Value && x.OgretmenId != null)
+            Rol = (HttpContext.Session.GetString(SessionKeys.Rol) ?? string.Empty).ToDisplayRole(),
+            ToplamUniversite = isProjectAdmin
+                ? await _context.Universiteler.CountAsync()
+                : currentUniversiteId.HasValue ? 1 : 0,
+            ToplamFakulte = isProjectAdmin
+                ? await _context.Fakulteler.CountAsync()
+                : currentUniversiteId.HasValue
+                    ? await _context.Fakulteler.CountAsync(x => x.UniversiteId == currentUniversiteId.Value)
+                    : 0,
+            ToplamBolum = isProjectAdmin
+                ? await _context.Bolumler.CountAsync()
+                : await _context.Bolumler.CountAsync(x => x.KullaniciId == userId.Value),
+            ToplamSube = isProjectAdmin
+                ? await _context.Subeler.CountAsync()
+                : await _context.Subeler.CountAsync(x => x.KullaniciId == userId.Value),
+            ToplamOgrenci = isProjectAdmin
+                ? await _context.Ogrenciler.CountAsync()
+                : await _context.Ogrenciler.CountAsync(x => x.KullaniciId == userId.Value),
+            ToplamOgretmen = isProjectAdmin
+                ? await _context.Ogretmenler.CountAsync()
+                : await _context.Ogretmenler.CountAsync(x => x.KullaniciId == userId.Value),
+            ToplamDers = isProjectAdmin
+                ? await _context.Dersler.CountAsync()
+                : await _context.Dersler.CountAsync(x => x.KullaniciId == userId.Value),
+            ToplamDersAcilimi = isProjectAdmin
+                ? await _context.DersAcilimlari.CountAsync()
+                : await _context.DersAcilimlari.CountAsync(x => x.KullaniciId == userId.Value),
+            ToplamNot = isProjectAdmin
+                ? await _context.Notlar.CountAsync()
+                : await _context.Notlar.CountAsync(x => x.KullaniciId == userId.Value),
+            ToplamOgrenciAtama = isProjectAdmin
+                ? await _context.OgrenciDersler.CountAsync()
+                : await _context.OgrenciDersler.CountAsync(x => x.Ogrenci.KullaniciId == userId.Value),
+            ToplamOgretmenAtama = isProjectAdmin
+                ? await _context.DersAcilimlari.CountAsync(x => x.OgretmenId != null)
+                : await _context.DersAcilimlari.CountAsync(x => x.KullaniciId == userId.Value && x.OgretmenId != null)
         };
 
         return View(model);
@@ -223,7 +256,7 @@ public class HomeController : Controller
         }
 
         var notlar = await _context.Notlar
-            .Where(x => x.OgrenciId == ogrenciId.Value)
+            .Where(x => x.OgrenciId == ogrenciId.Value && x.DersAcilimi.NotlarYayinlandiMi)
             .Include(x => x.DersAcilimi)
             .ThenInclude(x => x.Ders)
             .OrderByDescending(x => x.GuncellenmeTarihi ?? x.OlusturmaTarihi)

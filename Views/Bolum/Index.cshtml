@@ -2,6 +2,9 @@
 
 @{
     ViewData["Title"] = "Bölümler";
+    var isProjectAdmin = ViewBag.IsProjectAdmin is true;
+    var kullaniciListesi = ViewBag.KullaniciListesi as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
+    var fakulteListesi = ViewBag.FakulteListesi as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -9,6 +12,26 @@
     <div class="d-flex gap-2">
         <form asp-action="LoadDefaults" method="post" class="d-inline">
             @Html.AntiForgeryToken()
+            @if (isProjectAdmin && kullaniciListesi is not null)
+            {
+                <select name="hedefKullaniciId" class="form-select d-inline-block me-2" style="width: 240px;">
+                    <option value="">Admin seciniz</option>
+                    @foreach (var item in kullaniciListesi)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            }
+            @if (fakulteListesi is not null)
+            {
+                <select name="hedefFakulteId" class="form-select d-inline-block me-2" style="width: 260px;">
+                    <option value="">Fakulte seciniz</option>
+                    @foreach (var item in fakulteListesi)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            }
             <button type="submit" class="btn btn-outline-primary">Varsayılanları Yükle</button>
         </form>
         <a asp-action="Create" class="btn btn-primary">Yeni Bölüm</a>
@@ -36,6 +59,12 @@ else
             <thead class="table-light">
                 <tr>
                     <th>Bölüm Adı</th>
+                    <th>Fakulte</th>
+                    @if (isProjectAdmin)
+                    {
+                        <th>Universite</th>
+                        <th>Kayit Sahibi</th>
+                    }
                     <th style="width: 180px;">İşlem</th>
                 </tr>
             </thead>
@@ -44,6 +73,12 @@ else
             {
                 <tr>
                     <td>@item.Ad</td>
+                    <td>@(item.Fakulte?.Ad ?? "-")</td>
+                    @if (isProjectAdmin)
+                    {
+                        <td>@(item.Universite?.Ad ?? "-")</td>
+                        <td>@item.Kullanici.AdSoyad</td>
+                    }
                     <td>
                         <div class="d-flex gap-2">
                             <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
