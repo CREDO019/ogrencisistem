@@ -30,6 +30,9 @@ public class Universite
     [StringLength(20)]
     public string? OgrenciIsleriTelefonu { get; set; }
 
+    [StringLength(150)]
+    public string? RektorAdiSoyadi { get; set; }
+
     [StringLength(50)]
     public string? AdresIl { get; set; }
 

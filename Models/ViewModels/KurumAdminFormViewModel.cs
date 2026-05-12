@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using OgrenciDersYonetim.Helpers;
 
 namespace OgrenciDersYonetim.Models.ViewModels;
@@ -37,8 +38,11 @@ public class KurumAdminFormViewModel
     [Display(Name = "Aktif Mi")]
     public bool AktifMi { get; set; } = true;
 
+    [Range(1, int.MaxValue, ErrorMessage = "Universite seciniz.")]
     public int? UniversiteId { get; set; }
     public string? UniversiteAdi { get; set; }
+    public bool BirincilAdminMi { get; set; }
+    public List<SelectListItem> UniversiteListesi { get; set; } = new();
 
     public bool IsEdit { get; set; }
 }

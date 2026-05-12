@@ -15,7 +15,10 @@
                 Ogrenci isleri hesaplarini merkezi olarak olusturun, guncelleyin ve durumlarini izleyin.
             </p>
         </div>
-        <a asp-controller="Universite" asp-action="Create" class="btn btn-light kurum-admin-create-btn">Yeni Universite ve Admin</a>
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a asp-action="Create" class="btn btn-light kurum-admin-create-btn">Yeni Ogrenci Isleri Hesabi</a>
+            <a asp-controller="Universite" asp-action="Create" class="btn btn-outline-light">Yeni Universite ve Admin</a>
+        </div>
     </div>
 </div>
 
@@ -59,11 +62,17 @@
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body">
         <form method="get" class="row g-3 align-items-end">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <label class="form-label">Arama</label>
                 <input type="text" name="arama" value="@Model.Arama" class="form-control" placeholder="Ad soyad, kullanici adi veya e-posta" />
             </div>
             <div class="col-md-3">
+                <label class="form-label">Universite</label>
+                <select asp-for="UniversiteId" asp-items="Model.UniversiteListesi" class="form-select">
+                    <option value="">Tum universiteler</option>
+                </select>
+            </div>
+            <div class="col-md-2">
                 <label class="form-label">Durum</label>
                 <select name="durum" class="form-select">
                     <option value="">Tum Kayitlar</option>

@@ -909,6 +909,10 @@ namespace OgrenciDersYonetim.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<string>("RektorAdiSoyadi")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<string>("RektorlukTelefonu")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");

@@ -1,15 +1,12 @@
-@model List<HaftalikDersNotuListeItemViewModel>
-@using Microsoft.AspNetCore.Mvc.Rendering
+@model OgrenciDersYonetim.Models.ViewModels.HaftalikDersNotuIndexViewModel
 
 @{
     ViewData["Title"] = "Haftalik Ders Notlari";
-    var dersAcilimiId = ViewBag.DersAcilimiId as int?;
-    var dersAcilimiListesi = ViewBag.DersAcilimiListesi as List<SelectListItem> ?? new();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Haftalik Ders Notlari</h1>
-    <a asp-action="Create" asp-route-dersAcilimiId="@dersAcilimiId" class="btn btn-primary">Yeni Yükleme</a>
+    <a asp-action="Create" asp-route-dersAcilimiId="@Model.DersAcilimiId" class="btn btn-primary">Yeni Yukleme</a>
 </div>
 
 @if (TempData["SuccessMessage"] is string successMessage)
@@ -25,21 +22,37 @@
 <div class="card shadow-sm mb-3">
     <div class="card-body">
         <form method="get" asp-action="Index" class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label">Ders Acilimi</label>
-                <select name="dersAcilimiId" class="form-select" asp-items="dersAcilimiListesi">
+            <div class="col-md-6 col-lg-5">
+                <label class="form-label">Ders acilimi</label>
+                <select asp-for="DersAcilimiId" asp-items="Model.DersAcilimiListesi" class="form-select">
                     <option value="">Tum ders acilimlari</option>
                 </select>
             </div>
-            <div class="col-md-6 d-flex align-items-end gap-2">
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label">Hafta</label>
+                <select asp-for="HaftaNo" asp-items="Model.HaftaListesi" class="form-select"></select>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label">Kelime ara (konu, ders)</label>
+                <input asp-for="Arama" class="form-control" placeholder="Ornek: veri yapilari" />
+            </div>
+            <div class="col-md-6 col-lg-6 col-xl-2">
+                <label class="form-label">Yukleme baslangici</label>
+                <input asp-for="BaslangicTarihi" type="date" class="form-control" />
+            </div>
+            <div class="col-md-6 col-lg-6 col-xl-2">
+                <label class="form-label">Yukleme bitisi</label>
+                <input asp-for="BitisTarihi" type="date" class="form-control" />
+            </div>
+            <div class="col-12 d-flex gap-2">
                 <button type="submit" class="btn btn-primary">Filtrele</button>
-                <a asp-action="Index" class="btn btn-secondary">Temizle</a>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
             </div>
         </form>
     </div>
 </div>
 
-@if (Model.Count == 0)
+@if (Model.Kayitlar.Count == 0)
 {
     <div class="alert alert-info">Haftalik ders notu bulunamadi.</div>
 }
@@ -58,7 +71,7 @@ else
                 </tr>
             </thead>
             <tbody>
-            @foreach (var item in Model)
+            @foreach (var item in Model.Kayitlar)
             {
                 <tr>
                     <td>@item.DersKodu - @item.DersAdi<br /><small class="text-muted">@item.SubeBilgisi</small></td>
@@ -78,7 +91,7 @@ else
                             <a href="@item.DosyaYolu" target="_blank" class="btn btn-sm btn-outline-primary">Ac</a>
                             <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bu haftalik ders notu silinsin mi?')">Sil</button>
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Dosya ile birlikte silinsin mi?')">Sil</button>
                             </form>
                         </div>
                     </td>

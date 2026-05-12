@@ -1,4 +1,4 @@
-@model List<OgrenciDersYonetim.Models.Entities.Devamsizlik>
+@model OgrenciDersYonetim.Models.ViewModels.DevamsizlikIndexViewModel
 
 @{
     ViewData["Title"] = "Yoklama";
@@ -6,7 +6,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Yoklama Kayitlari</h1>
-    <a asp-action="Create" asp-route-dersAcilimiId="@ViewBag.SelectedDersAcilimiId" class="btn btn-primary">Yeni Yoklama</a>
+    <a asp-action="Create" asp-route-dersAcilimiId="@Model.DersAcilimiId" class="btn btn-primary">Yeni Yoklama</a>
 </div>
 
 @if (TempData["SuccessMessage"] is string successMessage)
@@ -19,7 +19,40 @@
     <div class="alert alert-danger">@errorMessage</div>
 }
 
-@if (Model.Count == 0)
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Ders acilimi</label>
+                <select asp-for="DersAcilimiId" asp-items="Model.DersAcilimiListesi" class="form-select">
+                    <option value="">Tum ders acilimlari</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Durum</label>
+                <select asp-for="Durum" asp-items="Model.DurumListesi" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Ogrenci ara (numara / ad soyad)</label>
+                <input asp-for="OgrenciArama" class="form-control" placeholder="Ornek: 210110001 veya Ada" />
+            </div>
+            <div class="col-md-6 col-lg-2">
+                <label class="form-label">Baslangic</label>
+                <input asp-for="BaslangicTarihi" type="date" class="form-control" />
+            </div>
+            <div class="col-md-6 col-lg-2">
+                <label class="form-label">Bitis</label>
+                <input asp-for="BitisTarihi" type="date" class="form-control" />
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Kayitlar.Count == 0)
 {
     <div class="alert alert-info">Yoklama kaydi bulunamadi.</div>
 }
@@ -31,19 +64,19 @@ else
                 <tr>
                     <th>Tarih</th>
                     <th>Ogrenci</th>
-                    <th>Ders Acilimi</th>
+                    <th>Ders acilimi</th>
                     <th>Durum</th>
                     <th>Aciklama</th>
                     <th style="width: 100px;">Islem</th>
                 </tr>
             </thead>
             <tbody>
-            @foreach (var item in Model)
+            @foreach (var item in Model.Kayitlar)
             {
                 <tr>
                     <td>@item.Tarih.ToString("dd.MM.yyyy")</td>
-                    <td>@item.Ogrenci.Ad @item.Ogrenci.Soyad - @item.Ogrenci.Numara</td>
-                    <td>@item.DersAcilimi.Ders.DersKodu - @item.DersAcilimi.Ders.DersAdi @(item.DersAcilimi.Sube != null ? "/ " + item.DersAcilimi.Sube.SinifSeviyesi + "-" + item.DersAcilimi.Sube.SubeKodu : "")</td>
+                    <td>@item.OgrenciAdiSoyadi<span class="text-muted small"><br />@item.OgrenciNumarasi</span></td>
+                    <td>@item.DersBilgisi</td>
                     <td>
                         <span class="badge @(item.KatildiMi ? "bg-success" : "bg-danger")">
                             @(item.KatildiMi ? "Katildi" : "Devamsiz")

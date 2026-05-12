@@ -25,7 +25,12 @@ public class HaftalikDersNotuController : Controller
     }
 
     [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]
-    public async Task<IActionResult> Index(int? dersAcilimiId)
+    public async Task<IActionResult> Index(
+        int? dersAcilimiId,
+        int? haftaNo,
+        string? arama,
+        DateTime? baslangicTarihi,
+        DateTime? bitisTarihi)
     {
         var scope = await GetManageScopeAsync();
         if (scope is null)
@@ -33,13 +38,7 @@ public class HaftalikDersNotuController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        var query = _context.HaftalikDersNotlari
-            .Include(x => x.DersAcilimi)
-            .ThenInclude(x => x.Ders)
-            .Include(x => x.DersAcilimi)
-            .ThenInclude(x => x.Sube)
-            .ThenInclude(x => x!.Bolum)
-            .AsQueryable();
+        var query = _context.HaftalikDersNotlari.AsNoTracking().AsQueryable();
 
         if (!scope.IsProjectAdmin)
         {
@@ -56,8 +55,38 @@ public class HaftalikDersNotuController : Controller
             query = query.Where(x => x.DersAcilimiId == dersAcilimiId.Value);
         }
 
-        var model = await query
-            .OrderBy(x => x.DersAcilimi.Ders.DersKodu)
+        if (haftaNo.HasValue && haftaNo.Value > 0)
+        {
+            query = query.Where(x => x.HaftaNo == haftaNo.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(arama))
+        {
+            var term = arama.Trim();
+            query = query.Where(x =>
+                x.Konu.Contains(term)
+                || (x.Aciklama != null && x.Aciklama.Contains(term))
+                || x.DersAcilimi.Ders.DersKodu.Contains(term)
+                || x.DersAcilimi.Ders.DersAdi.Contains(term));
+        }
+
+        if (baslangicTarihi.HasValue)
+        {
+            var gun = baslangicTarihi.Value.Date;
+            query = query.Where(x =>
+                ((x.GuncellenmeTarihi ?? x.OlusturmaTarihi) >= gun));
+        }
+
+        if (bitisTarihi.HasValue)
+        {
+            var ust = bitisTarihi.Value.Date.AddDays(1);
+            query = query.Where(x =>
+                ((x.GuncellenmeTarihi ?? x.OlusturmaTarihi) < ust));
+        }
+
+        var kayitlar = await query
+            .OrderByDescending(x => x.GuncellenmeTarihi ?? x.OlusturmaTarihi)
+            .ThenBy(x => x.DersAcilimi.Ders.DersKodu)
             .ThenBy(x => x.HaftaNo)
             .Select(x => new HaftalikDersNotuListeItemViewModel
             {
@@ -77,10 +106,38 @@ public class HaftalikDersNotuController : Controller
             })
             .ToListAsync();
 
-        ViewBag.DersAcilimiId = dersAcilimiId;
-        ViewBag.DersAcilimiListesi = await GetManageOpeningListAsync(scope, dersAcilimiId);
+        var haftaListesi = new List<SelectListItem>
+        {
+            new()
+            {
+                Value = "",
+                Text = "Tum haftalar",
+                Selected = !haftaNo.HasValue
+            }
+        };
+        for (var i = 1; i <= 20; i++)
+        {
+            haftaListesi.Add(new SelectListItem
+            {
+                Value = i.ToString(),
+                Text = i + ". Hafta",
+                Selected = haftaNo.HasValue && haftaNo.Value == i
+            });
+        }
 
-        return View(model);
+        var vm = new HaftalikDersNotuIndexViewModel
+        {
+            DersAcilimiId = dersAcilimiId,
+            HaftaNo = haftaNo,
+            Arama = arama,
+            BaslangicTarihi = baslangicTarihi,
+            BitisTarihi = bitisTarihi,
+            DersAcilimiListesi = await GetManageOpeningListAsync(scope, dersAcilimiId),
+            HaftaListesi = haftaListesi,
+            Kayitlar = kayitlar
+        };
+
+        return View(vm);
     }
 
     [Authorize(Roles = UserRoles.Admin + "," + UserRoles.ProjeAdmin + "," + UserRoles.Ogretmen)]

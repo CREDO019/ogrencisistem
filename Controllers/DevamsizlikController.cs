@@ -21,7 +21,12 @@ public class DevamsizlikController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index(int? dersAcilimiId)
+    public async Task<IActionResult> Index(
+        int? dersAcilimiId,
+        string? ogrenciArama,
+        string? durum,
+        DateTime? baslangicTarihi,
+        DateTime? bitisTarihi)
     {
         var scope = await GetAccessScopeAsync();
         if (scope is null)
@@ -30,9 +35,7 @@ public class DevamsizlikController : Controller
         }
 
         var query = _context.Devamsizliklar
-            .Include(x => x.Ogrenci)
-            .Include(x => x.DersAcilimi)
-            .ThenInclude(x => x.Ders)
+            .AsNoTracking()
             .AsQueryable();
 
         if (!scope.IsProjectAdmin)
@@ -45,19 +48,83 @@ public class DevamsizlikController : Controller
             query = query.Where(x => scope.AllowedOpenings.Contains(x.DersAcilimiId));
         }
 
-        if (dersAcilimiId.HasValue)
+        if (dersAcilimiId.HasValue && dersAcilimiId.Value > 0)
         {
             query = query.Where(x => x.DersAcilimiId == dersAcilimiId.Value);
-            ViewBag.SelectedDersAcilimiId = dersAcilimiId.Value;
         }
 
-        var kayitlar = await query
+        if (!string.IsNullOrWhiteSpace(durum))
+        {
+            if (string.Equals(durum, "katildi", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(x => x.KatildiMi);
+            }
+            else if (string.Equals(durum, "devamsiz", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(x => !x.KatildiMi);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(ogrenciArama))
+        {
+            var term = ogrenciArama.Trim();
+            query = query.Where(x =>
+                x.Ogrenci.Numara.Contains(term)
+                || x.Ogrenci.Ad.Contains(term)
+                || x.Ogrenci.Soyad.Contains(term)
+                || (x.Ogrenci.Ad + " " + x.Ogrenci.Soyad).Contains(term));
+        }
+
+        if (baslangicTarihi.HasValue)
+        {
+            var gun = baslangicTarihi.Value.Date;
+            query = query.Where(x => x.Tarih >= gun);
+        }
+
+        if (bitisTarihi.HasValue)
+        {
+            var ust = bitisTarihi.Value.Date.AddDays(1);
+            query = query.Where(x => x.Tarih < ust);
+        }
+
+        var liste = await query
             .OrderByDescending(x => x.Tarih)
             .ThenBy(x => x.DersAcilimi.Ders.DersKodu)
             .ThenBy(x => x.Ogrenci.Ad)
+            .Select(x => new DevamsizlikListeItemViewModel
+            {
+                Id = x.Id,
+                Tarih = x.Tarih,
+                OgrenciAdiSoyadi = x.Ogrenci.Ad + " " + x.Ogrenci.Soyad,
+                OgrenciNumarasi = x.Ogrenci.Numara,
+                DersBilgisi = x.DersAcilimi.Ders.DersKodu + " - " + x.DersAcilimi.Ders.DersAdi
+                           + (x.DersAcilimi.Sube != null
+                               ? " / " + x.DersAcilimi.Sube.Bolum.Ad + " " + x.DersAcilimi.Sube.SinifSeviyesi + "-" +
+                                 x.DersAcilimi.Sube.SubeKodu
+                               : ""),
+                KatildiMi = x.KatildiMi,
+                Aciklama = x.Aciklama
+            })
             .ToListAsync();
 
-        return View(kayitlar);
+        var model = new DevamsizlikIndexViewModel
+        {
+            DersAcilimiId = dersAcilimiId,
+            OgrenciArama = ogrenciArama,
+            Durum = durum,
+            BaslangicTarihi = baslangicTarihi,
+            BitisTarihi = bitisTarihi,
+            DersAcilimiListesi = await GetDevamsizlikOpeningSelectListAsync(scope, dersAcilimiId),
+            DurumListesi =
+            [
+                new SelectListItem { Value = "", Text = "Tum durumlar", Selected = string.IsNullOrWhiteSpace(durum) },
+                new SelectListItem { Value = "katildi", Text = "Katildi", Selected = string.Equals(durum, "katildi", StringComparison.OrdinalIgnoreCase) },
+                new SelectListItem { Value = "devamsiz", Text = "Devamsiz", Selected = string.Equals(durum, "devamsiz", StringComparison.OrdinalIgnoreCase) }
+            ],
+            Kayitlar = liste
+        };
+
+        return View(model);
     }
 
     [HttpGet]
@@ -219,6 +286,32 @@ public class DevamsizlikController : Controller
         return RedirectToAction(nameof(Index), new { dersAcilimiId });
     }
 
+    private async Task<List<SelectListItem>> GetDevamsizlikOpeningSelectListAsync(AccessScope scope, int? selectedId)
+    {
+        var query = _context.DersAcilimlari.AsNoTracking().AsQueryable();
+
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
+
+        if (scope.IsTeacher)
+        {
+            query = query.Where(x => scope.AllowedOpenings.Contains(x.Id));
+        }
+
+        return await query
+            .OrderBy(x => x.Ders.DersKodu)
+            .Select(x => new SelectListItem
+            {
+                Value = x.Id.ToString(),
+                Text = x.Ders.DersKodu + " - " + x.Ders.DersAdi + " / " +
+                       (x.Sube != null ? x.Sube.Bolum.Ad + " " + x.Sube.SinifSeviyesi + "-" + x.Sube.SubeKodu : "-"),
+                Selected = selectedId.HasValue && selectedId.Value == x.Id
+            })
+            .ToListAsync();
+    }
+
     private async Task<AccessScope?> GetAccessScopeAsync()
     {
         var userId = HttpContext.Session.GetInt32(SessionKeys.UserId);
@@ -366,4 +459,5 @@ public class DevamsizlikController : Controller
         public bool IsTeacher { get; set; }
         public List<int> AllowedOpenings { get; set; } = new();
     }
+
 }

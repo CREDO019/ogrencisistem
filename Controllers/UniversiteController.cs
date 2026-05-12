@@ -45,7 +45,9 @@ public class UniversiteController : Controller
                 x.KisaAd,
                 x.WebAdresi,
                 x.AdresIl,
-                x.AktifMi
+                x.AktifMi,
+                x.RektorAdiSoyadi,
+                x.LogoUrl
             })
             .ToListAsync();
 
@@ -60,6 +62,12 @@ public class UniversiteController : Controller
             .Where(x => x.UniversiteId.HasValue)
             .GroupBy(x => x.UniversiteId!.Value)
             .ToDictionary(x => x.Key, x => x.First());
+
+        var adminSayilari = await _context.Kullanicilar
+            .Where(x => x.UniversiteId.HasValue && ids.Contains(x.UniversiteId.Value) && x.Rol == UserRoles.Admin)
+            .GroupBy(x => x.UniversiteId!.Value)
+            .Select(x => new { x.Key, Count = x.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count);
 
         var fakulteSayilari = await _context.Fakulteler
             .Where(x => ids.Contains(x.UniversiteId))
@@ -99,8 +107,11 @@ public class UniversiteController : Controller
                 WebAdresi = x.WebAdresi,
                 AdresIl = x.AdresIl,
                 AktifMi = x.AktifMi,
+                RektorAdiSoyadi = x.RektorAdiSoyadi,
+                LogoUrl = x.LogoUrl,
                 AnaAdminAdSoyad = adminMap.GetValueOrDefault(x.Id)?.AdSoyad,
                 AnaAdminUserName = adminMap.GetValueOrDefault(x.Id)?.UserName,
+                AdminSayisi = adminSayilari.GetValueOrDefault(x.Id),
                 FakulteSayisi = fakulteSayilari.GetValueOrDefault(x.Id),
                 BolumSayisi = bolumSayilari.GetValueOrDefault(x.Id),
                 OgrenciSayisi = ogrenciSayilari.GetValueOrDefault(x.Id),
@@ -174,6 +185,7 @@ public class UniversiteController : Controller
             Telefon = Normalize(model.Telefon),
             RektorlukTelefonu = Normalize(model.RektorlukTelefonu),
             OgrenciIsleriTelefonu = Normalize(model.OgrenciIsleriTelefonu),
+            RektorAdiSoyadi = Normalize(model.RektorAdiSoyadi),
             AdresIl = Normalize(model.AdresIl),
             AdresIlce = Normalize(model.AdresIlce),
             PostaKodu = Normalize(model.PostaKodu),
@@ -233,6 +245,7 @@ public class UniversiteController : Controller
             Telefon = universite.Telefon,
             RektorlukTelefonu = universite.RektorlukTelefonu,
             OgrenciIsleriTelefonu = universite.OgrenciIsleriTelefonu,
+            RektorAdiSoyadi = universite.RektorAdiSoyadi,
             AdresIl = universite.AdresIl,
             AdresIlce = universite.AdresIlce,
             PostaKodu = universite.PostaKodu,
@@ -319,6 +332,7 @@ public class UniversiteController : Controller
         universite.Telefon = Normalize(model.Telefon);
         universite.RektorlukTelefonu = Normalize(model.RektorlukTelefonu);
         universite.OgrenciIsleriTelefonu = Normalize(model.OgrenciIsleriTelefonu);
+        universite.RektorAdiSoyadi = Normalize(model.RektorAdiSoyadi);
         universite.AdresIl = Normalize(model.AdresIl);
         universite.AdresIlce = Normalize(model.AdresIlce);
         universite.PostaKodu = Normalize(model.PostaKodu);

@@ -36,6 +36,10 @@ public class UniversiteFormViewModel
     [Display(Name = "Ogrenci Isleri Telefonu")]
     public string? OgrenciIsleriTelefonu { get; set; }
 
+    [StringLength(150, ErrorMessage = "Rektor bilgisi en fazla 150 karakter olabilir.")]
+    [Display(Name = "Rektor Adi Soyadi")]
+    public string? RektorAdiSoyadi { get; set; }
+
     [StringLength(50, ErrorMessage = "Il en fazla 50 karakter olabilir.")]
     [Display(Name = "Il")]
     public string? AdresIl { get; set; }
@@ -105,8 +109,11 @@ public class UniversiteListItemViewModel
     public string? WebAdresi { get; set; }
     public string? AdresIl { get; set; }
     public bool AktifMi { get; set; }
+    public string? RektorAdiSoyadi { get; set; }
+    public string? LogoUrl { get; set; }
     public string? AnaAdminAdSoyad { get; set; }
     public string? AnaAdminUserName { get; set; }
+    public int AdminSayisi { get; set; }
     public int FakulteSayisi { get; set; }
     public int BolumSayisi { get; set; }
     public int OgrenciSayisi { get; set; }

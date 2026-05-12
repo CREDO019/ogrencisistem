@@ -1,4 +1,4 @@
-@model List<NotDersAcilimiOzetViewModel>
+@model OgrenciDersYonetim.Models.ViewModels.NotIndexViewModel
 
 @{
     ViewData["Title"] = "Not Yönetimi";
@@ -21,7 +21,42 @@
     <div class="alert alert-danger">@errorMessage</div>
 }
 
-@if (Model.Count == 0)
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-3">
+            <div class="col-lg-6 col-xl-5">
+                <label class="form-label">Ders açılımı</label>
+                <select asp-for="DersAcilimiId" asp-items="Model.DersAcilimiListesi" class="form-select">
+                    <option value="">Tümü</option>
+                </select>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <label class="form-label">Öğretmen</label>
+                <select asp-for="OgretmenId" asp-items="Model.OgretmenListesi" class="form-select">
+                    <option value="">Tümü</option>
+                </select>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-2">
+                <label class="form-label">Sistem</label>
+                <select asp-for="Sistem" asp-items="Model.SistemListesi" class="form-select"></select>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-2">
+                <label class="form-label">Durum</label>
+                <select asp-for="Durum" asp-items="Model.DurumListesi" class="form-select"></select>
+            </div>
+            <div class="col-12 col-xl-8">
+                <label class="form-label">Ara</label>
+                <input asp-for="Arama" class="form-control" placeholder="Kod, ders adı, şube vb." />
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Kayitlar.Count == 0)
 {
     <div class="alert alert-info">Not yönetimi için uygun ders açılımı bulunamadı.</div>
 }
@@ -43,7 +78,7 @@ else
                 </tr>
             </thead>
             <tbody>
-            @foreach (var item in Model)
+            @foreach (var item in Model.Kayitlar)
             {
                 var eksikVar = item.NotGirilenOgrenciSayisi < item.OgrenciSayisi;
                 <tr>

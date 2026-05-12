@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using OgrenciDersYonetim.Data;
 using OgrenciDersYonetim.Filters;
@@ -29,7 +30,12 @@ public class NotController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Index(int? dersAcilimiId)
+    public async Task<IActionResult> Index(
+        int? dersAcilimiId,
+        int? ogretmenId,
+        string? durum,
+        string? sistem,
+        string? arama)
     {
         var scope = await GetAccessScopeAsync();
         if (scope is null)
@@ -37,30 +43,50 @@ public class NotController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        var query = _context.DersAcilimlari
-            .Include(x => x.Ders)
-            .Include(x => x.Ogretmen)
-            .Include(x => x.Sube)
-            .ThenInclude(x => x!.Bolum)
-            .AsQueryable();
+        var baseQuery = ApplyNotScope(
+            _context.DersAcilimlari.AsNoTracking()
+                .Include(x => x.Ders)
+                .Include(x => x.Ogretmen)
+                .Include(x => x.Sube)
+                .ThenInclude(x => x!.Bolum),
+            scope);
 
-        if (!scope.IsProjectAdmin)
+        var filtered = baseQuery;
+
+        if (dersAcilimiId.HasValue && dersAcilimiId.Value > 0)
         {
-            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+            filtered = filtered.Where(x => x.Id == dersAcilimiId.Value);
         }
 
-        if (scope.IsTeacher)
+        if (ogretmenId.HasValue && ogretmenId.Value > 0)
         {
-            query = query.Where(x => scope.AllowedOpenings.Contains(x.Id));
+            filtered = filtered.Where(x => x.OgretmenId == ogretmenId.Value);
         }
 
-        if (dersAcilimiId.HasValue)
+        if (string.Equals(sistem, "bagil", StringComparison.OrdinalIgnoreCase))
         {
-            query = query.Where(x => x.Id == dersAcilimiId.Value);
-            ViewBag.SelectedDersAcilimiId = dersAcilimiId.Value;
+            filtered = filtered.Where(x => x.BagilDegerlendirmeAktifMi);
+        }
+        else if (string.Equals(sistem, "mutlak", StringComparison.OrdinalIgnoreCase))
+        {
+            filtered = filtered.Where(x => !x.BagilDegerlendirmeAktifMi);
         }
 
-        var acilimlar = await query
+        if (!string.IsNullOrWhiteSpace(arama))
+        {
+            var term = arama.Trim();
+            filtered = filtered.Where(x =>
+                x.Ders.DersKodu.Contains(term)
+                || x.Ders.DersAdi.Contains(term)
+                || (x.Ogretmen != null &&
+                    ((x.Ogretmen.Ad != null && x.Ogretmen.Ad.Contains(term)) ||
+                     (x.Ogretmen.Soyad != null && x.Ogretmen.Soyad.Contains(term))))
+                || (x.Sube != null &&
+                    (x.Sube.SubeKodu.Contains(term)
+                     || x.Sube.Bolum.Ad.Contains(term))));
+        }
+
+        var acilimlar = await filtered
             .OrderBy(x => x.Ders.DersKodu)
             .ThenBy(x => x.Sube!.Bolum.Ad)
             .ThenBy(x => x.Sube!.SinifSeviyesi)
@@ -68,19 +94,23 @@ public class NotController : Controller
 
         var acilimIds = acilimlar.Select(x => x.Id).ToList();
 
-        var ogrenciSayilari = await _context.OgrenciDersler
-            .Where(x => acilimIds.Contains(x.DersAcilimiId))
-            .GroupBy(x => x.DersAcilimiId)
-            .Select(x => new { x.Key, Count = x.Count() })
-            .ToDictionaryAsync(x => x.Key, x => x.Count);
+        var ogrenciSayilari = acilimIds.Count == 0
+            ? new Dictionary<int, int>()
+            : await _context.OgrenciDersler
+                .Where(x => acilimIds.Contains(x.DersAcilimiId))
+                .GroupBy(x => x.DersAcilimiId)
+                .Select(x => new { x.Key, Count = x.Count() })
+                .ToDictionaryAsync(x => x.Key, x => x.Count);
 
-        var notSayilari = await _context.Notlar
-            .Where(x => acilimIds.Contains(x.DersAcilimiId))
-            .GroupBy(x => x.DersAcilimiId)
-            .Select(x => new { x.Key, Count = x.Count() })
-            .ToDictionaryAsync(x => x.Key, x => x.Count);
+        var notSayilari = acilimIds.Count == 0
+            ? new Dictionary<int, int>()
+            : await _context.Notlar
+                .Where(x => acilimIds.Contains(x.DersAcilimiId))
+                .GroupBy(x => x.DersAcilimiId)
+                .Select(x => new { x.Key, Count = x.Count() })
+                .ToDictionaryAsync(x => x.Key, x => x.Count);
 
-        var model = acilimlar.Select(x => new NotDersAcilimiOzetViewModel
+        var ozet = acilimlar.Select(x => new NotDersAcilimiOzetViewModel
         {
             DersAcilimiId = x.Id,
             DersKodu = x.Ders.DersKodu,
@@ -96,9 +126,110 @@ public class NotController : Controller
             SinifOrtalamasi = x.SinifOrtalamasi,
             StandartSapma = x.StandartSapma,
             NotlarYayinlanmaTarihi = x.NotlarYayinlanmaTarihi
-        }).ToList();
+        }).AsEnumerable();
+
+        if (string.Equals(durum, "yayinlandi", StringComparison.OrdinalIgnoreCase))
+        {
+            ozet = ozet.Where(x => x.NotlarYayinlandiMi);
+        }
+        else if (string.Equals(durum, "taslak", StringComparison.OrdinalIgnoreCase))
+        {
+            ozet = ozet.Where(x => !x.NotlarYayinlandiMi);
+        }
+        else if (string.Equals(durum, "eksik", StringComparison.OrdinalIgnoreCase))
+        {
+            ozet = ozet.Where(x => x.OgrenciSayisi > 0 && x.NotGirilenOgrenciSayisi < x.OgrenciSayisi);
+        }
+
+        var kayitlar = ozet.ToList();
+
+        var dersListe = await baseQuery
+            .OrderBy(x => x.Ders.DersKodu)
+            .Select(x => new SelectListItem
+            {
+                Value = x.Id.ToString(),
+                Text = x.Ders.DersKodu + " - " + x.Ders.DersAdi + " / " +
+                       (x.Sube != null ? x.Sube.Bolum.Ad + " " + x.Sube.SinifSeviyesi + "-" + x.Sube.SubeKodu : "-"),
+                Selected = dersAcilimiId.HasValue && dersAcilimiId.Value == x.Id
+            })
+            .ToListAsync();
+
+        var ogretmenIdleri = await baseQuery.Where(x => x.OgretmenId != null)
+            .Select(x => x.OgretmenId!.Value)
+            .Distinct()
+            .ToListAsync();
+
+        var ogretmenler = await _context.Ogretmenler
+            .Where(x => ogretmenIdleri.Contains(x.Id))
+            .OrderBy(x => x.Ad)
+            .ThenBy(x => x.Soyad)
+            .Select(x => new SelectListItem
+            {
+                Value = x.Id.ToString(),
+                Text = x.Ad + " " + x.Soyad,
+                Selected = ogretmenId.HasValue && ogretmenId.Value == x.Id
+            })
+            .ToListAsync();
+
+        var model = new NotIndexViewModel
+        {
+            DersAcilimiId = dersAcilimiId,
+            OgretmenId = ogretmenId,
+            Durum = durum,
+            Sistem = sistem,
+            Arama = arama,
+            DersAcilimiListesi = dersListe,
+            OgretmenListesi = ogretmenler,
+            DurumListesi = BuildNotDurumSelectItems(durum),
+            SistemListesi = BuildNotSistemSelectItems(sistem),
+            Kayitlar = kayitlar
+        };
 
         return View(model);
+    }
+
+    private static IQueryable<DersAcilimi> ApplyNotScope(IQueryable<DersAcilimi> query, AccessScope scope)
+    {
+        if (!scope.IsProjectAdmin)
+        {
+            query = query.Where(x => x.KullaniciId == scope.TenantUserId);
+        }
+
+        if (scope.IsTeacher)
+        {
+            query = query.Where(x => scope.AllowedOpenings.Contains(x.Id));
+        }
+
+        return query;
+    }
+
+    private static List<SelectListItem> BuildNotDurumSelectItems(string? secili)
+    {
+        secili ??= "";
+        bool S(string value) =>
+            string.Equals(secili.Trim(), value, StringComparison.OrdinalIgnoreCase);
+
+        return
+        [
+            new SelectListItem { Value = "", Text = "Tum durumlar", Selected = string.IsNullOrWhiteSpace(secili) },
+            new SelectListItem { Value = "yayinlandi", Text = "Yayinlandi", Selected = S("yayinlandi") },
+            new SelectListItem { Value = "taslak", Text = "Taslak", Selected = S("taslak") },
+            new SelectListItem { Value = "eksik", Text = "Eksik girisler", Selected = S("eksik") }
+        ];
+    }
+
+    private static List<SelectListItem> BuildNotSistemSelectItems(string? secili)
+    {
+        secili ??= "";
+        bool S(string value) =>
+            string.Equals(secili.Trim(), value, StringComparison.OrdinalIgnoreCase);
+
+        return
+        [
+            new SelectListItem { Value = "", Text = "Tum sistemler", Selected = string.IsNullOrWhiteSpace(secili) },
+            new SelectListItem { Value = "bagil", Text = "Bagil", Selected = S("bagil") },
+            new SelectListItem { Value = "mutlak", Text = "Mutlak", Selected = S("mutlak") }
+        ];
     }
 
     [HttpGet]

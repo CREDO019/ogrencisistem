@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using OgrenciDersYonetim.Data;
 using OgrenciDersYonetim.Filters;
@@ -23,7 +24,7 @@ public class KurumAdminController : Controller
         _passwordHasherService = passwordHasherService;
     }
 
-    public async Task<IActionResult> Index(string? arama, string? durum)
+    public async Task<IActionResult> Index(string? arama, string? durum, int? universiteId)
     {
         var query = _context.Kullanicilar
             .AsNoTracking()
@@ -47,6 +48,11 @@ public class KurumAdminController : Controller
             query = query.Where(x => !x.AktifMi);
         }
 
+        if (universiteId.HasValue && universiteId.Value > 0)
+        {
+            query = query.Where(x => x.UniversiteId == universiteId.Value);
+        }
+
         var adminler = await query
             .OrderBy(x => x.AdSoyad)
             .Select(x => new
@@ -56,6 +62,8 @@ public class KurumAdminController : Controller
                 x.UserName,
                 x.Email,
                 x.AktifMi,
+                x.BirincilAdminMi,
+                x.UniversiteId,
                 UniversiteAdi = x.Universite != null ? x.Universite.Ad : null
             })
             .ToListAsync();
@@ -102,9 +110,11 @@ public class KurumAdminController : Controller
         {
             Arama = arama,
             Durum = durum,
+            UniversiteId = universiteId,
             ToplamAdmin = adminler.Count,
             AktifAdmin = adminler.Count(x => x.AktifMi),
             PasifAdmin = adminler.Count(x => !x.AktifMi),
+            UniversiteListesi = await GetUniversiteListAsync(universiteId),
             Adminler = adminler.Select(x => new KurumAdminListItemViewModel
             {
                 Id = x.Id,
@@ -113,6 +123,7 @@ public class KurumAdminController : Controller
                 Email = x.Email,
                 UniversiteAdi = x.UniversiteAdi,
                 AktifMi = x.AktifMi,
+                BirincilAdminMi = x.BirincilAdminMi,
                 BolumSayisi = bolumSayilari.GetValueOrDefault(x.Id),
                 SubeSayisi = subeSayilari.GetValueOrDefault(x.Id),
                 OgrenciSayisi = ogrenciSayilari.GetValueOrDefault(x.Id),
@@ -126,16 +137,73 @@ public class KurumAdminController : Controller
     }
 
     [HttpGet]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        return RedirectToAction("Create", "Universite");
+        return View(new KurumAdminFormViewModel
+        {
+            UniversiteListesi = await GetUniversiteListAsync(null)
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(KurumAdminFormViewModel model)
     {
-        return RedirectToAction("Create", "Universite");
+        if (!ModelState.IsValid)
+        {
+            model.UniversiteListesi = await GetUniversiteListAsync(model.UniversiteId);
+            return View(model);
+        }
+
+        if (!await _context.Universiteler.AnyAsync(x => x.Id == model.UniversiteId))
+        {
+            ModelState.AddModelError(nameof(model.UniversiteId), "Gecerli bir universite seciniz.");
+        }
+
+        var userName = model.UserName.Trim();
+        var email = model.Email.Trim().ToLowerInvariant();
+
+        if (await _context.Kullanicilar.AnyAsync(x => x.UserName == userName))
+        {
+            ModelState.AddModelError(nameof(model.UserName), "Bu kullanici adi zaten kullaniliyor.");
+        }
+
+        if (await _context.Kullanicilar.AnyAsync(x => x.Email == email))
+        {
+            ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresi zaten kullaniliyor.");
+        }
+
+        if (string.IsNullOrWhiteSpace(model.Password))
+        {
+            ModelState.AddModelError(nameof(model.Password), "Sifre zorunludur.");
+        }
+        else if (!PasswordPolicy.TryValidate(model.Password, out var passwordError))
+        {
+            ModelState.AddModelError(nameof(model.Password), passwordError);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            model.UniversiteListesi = await GetUniversiteListAsync(model.UniversiteId);
+            return View(model);
+        }
+
+        _context.Kullanicilar.Add(new Kullanici
+        {
+            AdSoyad = model.AdSoyad.Trim(),
+            UserName = userName,
+            Email = email,
+            PasswordHash = _passwordHasherService.HashPassword(model.Password!),
+            AktifMi = model.AktifMi,
+            OlusturmaTarihi = DateTime.Now,
+            Rol = UserRoles.Admin,
+            UniversiteId = model.UniversiteId,
+            BirincilAdminMi = false
+        });
+
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = "Ogrenci isleri hesabi olusturuldu.";
+        return RedirectToAction(nameof(Index), new { universiteId = model.UniversiteId });
     }
 
     [HttpGet]
@@ -158,10 +226,12 @@ public class KurumAdminController : Controller
             Email = kullanici.Email,
             AktifMi = kullanici.AktifMi,
             UniversiteId = kullanici.UniversiteId,
+            BirincilAdminMi = kullanici.BirincilAdminMi,
             UniversiteAdi = await _context.Universiteler
                 .Where(x => x.Id == kullanici.UniversiteId)
                 .Select(x => x.Ad)
                 .FirstOrDefaultAsync(),
+            UniversiteListesi = await GetUniversiteListAsync(kullanici.UniversiteId),
             IsEdit = true
         };
 
@@ -184,6 +254,8 @@ public class KurumAdminController : Controller
 
         if (!ModelState.IsValid)
         {
+            model.UniversiteListesi = await GetUniversiteListAsync(kullanici.UniversiteId);
+            model.UniversiteAdi = await GetUniversiteAdiAsync(kullanici.UniversiteId);
             return View(model);
         }
 
@@ -193,12 +265,16 @@ public class KurumAdminController : Controller
         if (await _context.Kullanicilar.AnyAsync(x => x.UserName == userName && x.Id != id))
         {
             ModelState.AddModelError(nameof(model.UserName), "Bu kullanici adi zaten kullaniliyor.");
+            model.UniversiteListesi = await GetUniversiteListAsync(kullanici.UniversiteId);
+            model.UniversiteAdi = await GetUniversiteAdiAsync(kullanici.UniversiteId);
             return View(model);
         }
 
         if (await _context.Kullanicilar.AnyAsync(x => x.Email == email && x.Id != id))
         {
             ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresi zaten kullaniliyor.");
+            model.UniversiteListesi = await GetUniversiteListAsync(kullanici.UniversiteId);
+            model.UniversiteAdi = await GetUniversiteAdiAsync(kullanici.UniversiteId);
             return View(model);
         }
 
@@ -206,6 +282,8 @@ public class KurumAdminController : Controller
             !PasswordPolicy.TryValidate(model.Password, out var passwordError))
         {
             ModelState.AddModelError(nameof(model.Password), passwordError);
+            model.UniversiteListesi = await GetUniversiteListAsync(kullanici.UniversiteId);
+            model.UniversiteAdi = await GetUniversiteAdiAsync(kullanici.UniversiteId);
             return View(model);
         }
 
@@ -244,5 +322,27 @@ public class KurumAdminController : Controller
             : "Kurum admin hesabi pasif duruma alindi.";
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<List<SelectListItem>> GetUniversiteListAsync(int? selectedId)
+    {
+        return await _context.Universiteler
+            .AsNoTracking()
+            .OrderBy(x => x.Ad)
+            .Select(x => new SelectListItem
+            {
+                Value = x.Id.ToString(),
+                Text = x.Ad,
+                Selected = selectedId.HasValue && selectedId.Value == x.Id
+            })
+            .ToListAsync();
+    }
+
+    private Task<string?> GetUniversiteAdiAsync(int? universiteId)
+    {
+        return _context.Universiteler
+            .Where(x => x.Id == universiteId)
+            .Select(x => x.Ad)
+            .FirstOrDefaultAsync();
     }
 }

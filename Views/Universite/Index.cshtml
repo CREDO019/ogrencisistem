@@ -84,7 +84,20 @@ else
                 <div class="card shadow-sm border-0 kurum-admin-card">
                     <div class="card-body">
                         <div class="d-flex flex-column flex-xl-row justify-content-between gap-3">
-                            <div>
+                            <div class="d-flex gap-3 flex-grow-1 min-w-0">
+                                @if (!string.IsNullOrWhiteSpace(item.LogoUrl))
+                                {
+                                    <div class="flex-shrink-0">
+                                        <img src="@item.LogoUrl" alt="@item.Ad" class="rounded-3 bg-light border" style="width:72px;height:72px;object-fit:contain;" loading="lazy" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="flex-shrink-0 rounded-3 bg-primary bg-opacity-10 d-flex align-items-center justify-content-center border border-primary-subtle" style="width:72px;height:72px;" aria-hidden="true">
+                                        <i class="bi bi-mortarboard-fill text-primary" style="font-size:2rem;"></i>
+                                    </div>
+                                }
+                                <div class="min-w-0 flex-grow-1">
                                 <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
                                     <h2 class="h5 mb-0">@item.Ad</h2>
                                     @if (!string.IsNullOrWhiteSpace(item.KisaAd))
@@ -95,6 +108,7 @@ else
                                         @(item.AktifMi ? "Aktif" : "Pasif")
                                     </span>
                                 </div>
+                                <div class="text-muted small mb-1">Rektor: @(string.IsNullOrWhiteSpace(item.RektorAdiSoyadi) ? "-" : item.RektorAdiSoyadi)</div>
                                 <div class="text-muted small mb-1">Ana Admin: @(item.AnaAdminAdSoyad ?? "-")</div>
                                 <div class="text-muted small mb-1">Kullanici: @(item.AnaAdminUserName ?? "-")</div>
                                 <div class="text-muted small mb-1">Il: @(item.AdresIl ?? "-")</div>
@@ -102,6 +116,7 @@ else
                                 {
                                     <div class="small"><a href="@item.WebAdresi" target="_blank" rel="noopener noreferrer">@item.WebAdresi</a></div>
                                 }
+                                </div>
                             </div>
 
                             <div class="d-flex flex-wrap gap-2 align-content-start">
@@ -115,7 +130,7 @@ else
                         <div class="d-flex gap-2 mt-3">
                             <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Duzenle</a>
                             <a asp-controller="Fakulte" asp-action="Index" asp-route-universiteId="@item.Id" class="btn btn-sm btn-outline-primary">Fakulteler</a>
-                            <a asp-controller="KurumAdmin" asp-action="Index" asp-route-arama="@item.AnaAdminUserName" class="btn btn-sm btn-outline-secondary">Admin Hesabi</a>
+                            <a asp-controller="KurumAdmin" asp-action="Index" asp-route-universiteId="@item.Id" class="btn btn-sm btn-outline-secondary">Ogrenci Isleri Hesaplari</a>
                         </div>
                     </div>
                 </div>
